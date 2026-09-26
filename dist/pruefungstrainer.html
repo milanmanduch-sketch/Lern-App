@@ -1,0 +1,2512 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prüfungstrainer Wirtschaftsschule</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+/* Lern-App – Karopapier, Tinte, Korrekturrot */
+:root {
+  --paper: #f7f8fb;
+  --sheet: #ffffff;
+  --grid: #e3e8f2;
+  --ink: #1b2340;
+  --ink-soft: #505a7a;
+  --ink-faint: #8a93ad;
+  --line: #d6dcea;
+  --accent: #2446c8;
+  --accent-ink: #ffffff;
+  --accent-soft: #e6ebfb;
+  --marker: #ffe45c;
+  --good: #1d8a4e;
+  --good-soft: #e1f4e8;
+  --bad: #d23a2f;
+  --bad-soft: #fbe6e3;
+  --warn: #b86a00;
+  --shadow: 0 1px 0 rgba(27, 35, 64, 0.06), 0 6px 20px -12px rgba(27, 35, 64, 0.25);
+  --radius: 10px;
+  --f-display: "Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --f-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --paper: #11152a;
+    --sheet: #181d36;
+    --grid: #1e2440;
+    --ink: #e8ebf7;
+    --ink-soft: #aab2d0;
+    --ink-faint: #737c9e;
+    --line: #2d3558;
+    --accent: #8ea6ff;
+    --accent-ink: #0e1330;
+    --accent-soft: #232c55;
+    --marker: #6d5f12;
+    --good: #5fd08f;
+    --good-soft: #173826;
+    --bad: #ff8a7d;
+    --bad-soft: #3d1c1c;
+    --warn: #f0b35a;
+    --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 8px 24px -14px rgba(0, 0, 0, 0.7);
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #11152a;
+  --sheet: #181d36;
+  --grid: #1e2440;
+  --ink: #e8ebf7;
+  --ink-soft: #aab2d0;
+  --ink-faint: #737c9e;
+  --line: #2d3558;
+  --accent: #8ea6ff;
+  --accent-ink: #0e1330;
+  --accent-soft: #232c55;
+  --marker: #6d5f12;
+  --good: #5fd08f;
+  --good-soft: #173826;
+  --bad: #ff8a7d;
+  --bad-soft: #3d1c1c;
+  --warn: #f0b35a;
+  --shadow: 0 1px 0 rgba(0, 0, 0, 0.3), 0 8px 24px -14px rgba(0, 0, 0, 0.7);
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 22px 22px;
+  color: var(--ink);
+  font: 16px/1.55 var(--f-body);
+  -webkit-font-smoothing: antialiased;
+}
+button, input, select { font: inherit; color: inherit; }
+a { color: var(--accent); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+/* ---------- Kopfzeile ---------- */
+.topbar {
+  position: sticky;
+  top: env(safe-area-inset-top, 0px);
+  z-index: 10;
+  background: var(--sheet);
+  border-bottom: 1px solid var(--line);
+}
+.topbar-in {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand {
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+.brand-mark {
+  width: 28px; height: 28px;
+  border-radius: 7px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  display: grid; place-items: center;
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+.crumbs { color: var(--ink-faint); font-size: 0.9rem; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.streak {
+  font-family: var(--f-mono);
+  font-size: 0.8rem;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+/* ---------- Seite ---------- */
+main {
+  max-width: 880px;
+  margin: 0 auto;
+  padding-inline: 16px;
+  padding-block: 24px 64px;
+  display: grid;
+  gap: 22px;
+}
+h1, h2, h3 { font-family: var(--f-display); line-height: 1.15; text-wrap: balance; margin: 0; }
+h1 { font-size: clamp(1.7rem, 4.5vw, 2.4rem); font-weight: 800; letter-spacing: -0.02em; }
+h2 { font-size: 1.3rem; font-weight: 700; }
+h3 { font-size: 1.08rem; font-weight: 700; margin-top: 1.1em; }
+p { margin: 0; }
+.eyebrow {
+  font-family: var(--f-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+.muted { color: var(--ink-soft); }
+.hl { background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 2px; }
+
+.sheet {
+  background: var(--sheet);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 20px;
+}
+.stack { display: grid; gap: 12px; }
+.row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 8px;
+  border: 1.5px solid var(--line);
+  background: var(--sheet);
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 44px;
+  transition: transform 0.08s ease, background 0.15s ease;
+}
+.btn:hover { background: var(--accent-soft); }
+.btn:active { transform: translateY(1px); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.primary:hover { filter: brightness(1.08); }
+.btn.ghost { border-color: transparent; background: transparent; color: var(--ink-soft); }
+.btn.ghost:hover { background: var(--accent-soft); color: var(--ink); }
+.btn.small { min-height: 34px; padding: 5px 12px; font-size: 0.9rem; }
+.btn[disabled] { opacity: 0.5; cursor: not-allowed; }
+
+/* ---------- Startseite ---------- */
+.hero { display: grid; gap: 10px; }
+.hero p { max-width: 60ch; color: var(--ink-soft); }
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.stat { padding: 14px 16px; }
+.stat b {
+  display: block;
+  font-family: var(--f-mono);
+  font-size: 1.6rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+.stat span { font-size: 0.85rem; color: var(--ink-soft); }
+.countdown { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.countdown input[type="date"] {
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--paper);
+}
+.countdown .big { font-family: var(--f-mono); font-weight: 700; font-size: 1.3rem; }
+
+.subjects { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.subject {
+  text-align: left;
+  display: grid;
+  gap: 6px;
+  padding: 18px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.subject:hover:not([disabled]) { border-color: var(--accent); }
+.subject[disabled] { cursor: default; opacity: 0.62; box-shadow: none; }
+.subject .name { font-family: var(--f-display); font-weight: 800; font-size: 1.25rem; }
+.subject .tag { font-size: 0.85rem; color: var(--ink-soft); }
+.pill {
+  justify-self: start;
+  font-family: var(--f-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 2px 8px;
+  border-radius: 99px;
+  background: var(--accent-soft);
+  color: var(--ink-soft);
+}
+.pill.good { background: var(--good-soft); color: var(--good); }
+.pill.bad { background: var(--bad-soft); color: var(--bad); }
+
+/* ---------- Fortschrittsbalken ---------- */
+.bar { height: 8px; background: var(--accent-soft); border-radius: 99px; overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.bar.good > i { background: var(--good); }
+.bar.warn > i { background: var(--warn); }
+.bar.bad > i { background: var(--bad); }
+
+/* ---------- Fach-Übersicht ---------- */
+.actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.action {
+  display: grid;
+  gap: 4px;
+  text-align: left;
+  padding: 16px;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.action:hover { border-color: var(--accent); }
+.action strong { font-family: var(--f-display); font-size: 1.05rem; }
+.action span { font-size: 0.87rem; color: var(--ink-soft); }
+.action.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.action.main span { color: var(--accent-ink); opacity: 0.85; }
+
+.topics { display: grid; gap: 0; padding: 0; overflow: hidden; }
+.topic {
+  display: grid;
+  grid-template-columns: 2.2rem minmax(0, 1fr) 110px;
+  gap: 4px 14px;
+  align-items: center;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+.topic:last-child { border-bottom: 0; }
+.topic:hover { background: var(--accent-soft); }
+.topic .nr { font-family: var(--f-mono); color: var(--ink-faint); font-size: 0.85rem; }
+.topic .t { font-weight: 700; }
+.topic .s { font-size: 0.85rem; color: var(--ink-soft); }
+.topic .m { display: grid; gap: 4px; font-family: var(--f-mono); font-size: 0.75rem; color: var(--ink-soft); text-align: right; }
+
+/* ---------- Thema ---------- */
+.tabs { display: flex; gap: 4px; border-bottom: 1.5px solid var(--line); }
+.tab {
+  padding: 10px 16px;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  margin-bottom: -1.5px;
+  background: none;
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink-soft);
+}
+.tab[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+
+.theory { display: grid; gap: 12px; max-width: 68ch; }
+.theory ul, .theory ol { margin: 0; padding-left: 1.3em; display: grid; gap: 4px; }
+.formel {
+  font-family: var(--f-mono);
+  font-size: 0.98rem;
+  background: var(--accent-soft);
+  border-radius: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+}
+.beispiel {
+  border-left: 3px solid var(--marker);
+  background: var(--paper);
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+}
+.warn { color: var(--bad); font-weight: 700; }
+.schema { display: grid; font-family: var(--f-mono); font-size: 0.92rem; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.schema > div { padding: 6px 12px; border-bottom: 1px solid var(--line); }
+.schema > div:last-child { border-bottom: 0; }
+.schema .sum { font-weight: 700; background: var(--accent-soft); }
+
+/* ---------- Aufgabe ---------- */
+.task { display: grid; gap: 16px; }
+.task-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+.task-q { font-size: 1.08rem; line-height: 1.6; }
+.term { font-family: var(--f-mono); white-space: nowrap; background: var(--accent-soft); padding: 1px 6px; border-radius: 5px; }
+.lgs { font-family: var(--f-mono); margin-top: 8px; padding: 10px 14px; background: var(--accent-soft); border-radius: 8px; }
+.fields { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); }
+.field { display: grid; gap: 4px; }
+.field label { font-weight: 700; font-size: 0.9rem; }
+.field .inp { display: flex; align-items: center; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); overflow: hidden; }
+.field .inp:focus-within { border-color: var(--accent); }
+.field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  padding: 11px 12px;
+  font-family: var(--f-mono);
+  font-size: 1.05rem;
+  outline: none;
+}
+.field .unit { padding: 0 12px; color: var(--ink-soft); font-family: var(--f-mono); }
+.field.ok .inp { border-color: var(--good); background: var(--good-soft); }
+.field.no .inp { border-color: var(--bad); background: var(--bad-soft); }
+.field .sol { font-family: var(--f-mono); font-size: 0.85rem; color: var(--good); }
+
+.mc { display: grid; gap: 8px; }
+.mc button {
+  text-align: left;
+  padding: 12px 14px;
+  border: 1.5px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  cursor: pointer;
+}
+.mc button:hover:not([disabled]) { border-color: var(--accent); }
+.mc button.sel { border-color: var(--accent); background: var(--accent-soft); }
+.mc button.ok { border-color: var(--good); background: var(--good-soft); }
+.mc button.no { border-color: var(--bad); background: var(--bad-soft); }
+
+.feedback { padding: 12px 14px; border-radius: 8px; font-weight: 700; }
+.feedback.ok { background: var(--good-soft); color: var(--good); }
+.feedback.no { background: var(--bad-soft); color: var(--bad); }
+.hint { padding: 12px 14px; border-radius: 8px; background: var(--paper); border: 1px dashed var(--line); }
+.steps { margin: 0; padding: 12px 14px 12px 2.2em; border-radius: 8px; background: var(--paper); border: 1px solid var(--line); display: grid; gap: 6px; font-family: var(--f-mono); font-size: 0.92rem; overflow-x: auto; }
+.steps li::marker { color: var(--ink-faint); }
+.keys { font-size: 0.8rem; color: var(--ink-faint); }
+kbd { font-family: var(--f-mono); font-size: 0.75rem; border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 4px; padding: 0 5px; background: var(--sheet); }
+
+.session { display: flex; gap: 12px; align-items: center; font-family: var(--f-mono); font-size: 0.82rem; color: var(--ink-soft); }
+.dots { display: flex; gap: 4px; flex-wrap: wrap; }
+.dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+.dots i.ok { background: var(--good); }
+.dots i.no { background: var(--bad); }
+.dots i.cur { background: var(--accent); }
+
+/* ---------- Tabellen & Grafiken ---------- */
+.tbl { overflow-x: auto; margin-top: 8px; }
+table { border-collapse: collapse; font-family: var(--f-mono); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { border: 1px solid var(--line); padding: 5px 10px; text-align: center; }
+th { background: var(--accent-soft); font-weight: 700; }
+.plot { max-width: 340px; width: 100%; }
+.plot.tri { max-width: 360px; }
+.plot svg { display: block; width: 100%; height: auto; }
+.pl-bg { fill: var(--sheet); }
+.pl-grid { stroke: var(--grid); stroke-width: 1; }
+.pl-axis { stroke: var(--ink-soft); stroke-width: 1.4; }
+.pl-num { fill: var(--ink-faint); font: 10px var(--f-mono); }
+.pl-lab { fill: var(--ink-soft); font: italic 12px var(--f-body); }
+.pl-fn { stroke-width: 2.6; stroke-linecap: round; }
+.pl-fn0 { stroke: var(--accent); }
+.pl-fn1 { stroke: var(--bad); }
+.pl-fn2 { stroke: var(--good); }
+.pl-fnlab { font: 700 11px var(--f-mono); }
+.pl-t0 { fill: var(--accent); }
+.pl-t1 { fill: var(--bad); }
+.pl-t2 { fill: var(--good); }
+.pl-pt { fill: var(--ink); }
+.pl-ptlab { fill: var(--ink); font: 700 11px var(--f-mono); }
+.tri-shape { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2; stroke-linejoin: round; }
+.tri-right { stroke: var(--ink); stroke-width: 1.4; }
+.tri-dot { fill: var(--ink); }
+.tri-arc { stroke: var(--bad); stroke-width: 2; }
+.tri-lab { fill: var(--ink); font: 700 13px var(--f-mono); }
+.tri-v { fill: var(--ink-faint); font: 12px var(--f-mono); }
+
+/* ---------- Prüfung ---------- */
+.result-grade { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.grade {
+  width: 96px; height: 96px;
+  border-radius: 50%;
+  border: 3px solid var(--bad);
+  color: var(--bad);
+  display: grid; place-items: center;
+  font-family: var(--f-display);
+  font-weight: 800;
+  font-size: 2.8rem;
+  transform: rotate(-8deg);
+}
+.review { display: grid; gap: 12px; }
+.review details { border: 1px solid var(--line); border-radius: 8px; padding: 10px 14px; background: var(--paper); }
+.review summary { cursor: pointer; font-weight: 700; display: flex; gap: 8px; align-items: baseline; }
+.review .body { display: grid; gap: 10px; margin-top: 10px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 1.5px solid var(--line); border-radius: 99px; padding: 6px 12px; cursor: pointer; background: var(--sheet); font-size: 0.9rem; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+
+.formulas { display: grid; gap: 18px; }
+.formulas section { display: grid; gap: 6px; }
+.fl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 4px 16px; padding: 7px 0; border-bottom: 1px dashed var(--line); }
+.fl:last-child { border-bottom: 0; }
+.fl span { color: var(--ink-soft); font-size: 0.92rem; }
+.fl code { font-family: var(--f-mono); font-size: 0.92rem; }
+
+.note { font-size: 0.85rem; color: var(--ink-faint); max-width: 70ch; }
+.confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+
+@media (max-width: 640px) {
+  .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .stat b { font-size: 1.25rem; }
+  .subjects, .actions { grid-template-columns: minmax(0, 1fr); }
+  .topic { grid-template-columns: 1.8rem minmax(0, 1fr) 70px; padding: 12px 14px; }
+  .sheet { padding: 16px; }
+  .fl { grid-template-columns: minmax(0, 1fr); }
+  .keys { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-in">
+    <button class="brand" id="home-btn" aria-label="Zur Startseite"><span class="brand-mark">AP</span>Prüfungstrainer</button>
+    <span class="crumbs" id="crumbs"></span>
+    <span class="streak" id="streak"></span>
+  </div>
+</header>
+<main id="view"></main>
+<script>
+/* Kern: Fächer-Register und Hilfsfunktionen für Aufgaben-Generatoren.
+   Neue Fächer registrieren sich mit LernApp.register({...}) – siehe js/faecher/mathematik.js. */
+(function () {
+  "use strict";
+
+  const LernApp = (window.LernApp = {
+    subjects: [],
+    register(subject) {
+      this.subjects.push(subject);
+    },
+  });
+
+  /* ---------- Zufall ---------- */
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const RNZ = (a, b) => {
+    let v = 0;
+    while (v === 0) v = R(a, b);
+    return v;
+  };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const shuffle = (arr) => {
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [a[i], a[j]] = [a[j], a[i]];
+    }
+    return a;
+  };
+
+  /* ---------- Zahlen ---------- */
+  const round = (n, d = 2) => {
+    const f = Math.pow(10, d);
+    return Math.round((n + Number.EPSILON * Math.sign(n)) * f) / f;
+  };
+  const MINUS = "−";
+  // Deutsche Schreibweise, bis zu d Nachkommastellen, ohne überflüssige Nullen
+  const num = (n, d = 2) => {
+    const s = round(n, d).toLocaleString("de-DE", { maximumFractionDigits: d });
+    return s.replace(/^-/, MINUS);
+  };
+  // Feste Nachkommastellen (z. B. Geldbeträge)
+  const fix = (n, d = 2) =>
+    round(n, d)
+      .toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d })
+      .replace(/^-/, MINUS);
+  const eur = (n) => fix(n, 2) + " €";
+  const pct = (n, d = 2) => num(n, d) + " %";
+  // Zahl in Klammern, wenn negativ: 3 · (−2)
+  const par = (n, d = 2) => (n < 0 ? "(" + num(n, d) + ")" : num(n, d));
+
+  // Vorzeichen-Term: coef(3,'x',true) -> "3x", coef(-1,'x',false) -> " − x"
+  const coef = (a, v, first) => {
+    if (a === 0) return "";
+    const abs = Math.abs(a);
+    const body = (abs === 1 && v ? "" : num(abs)) + (v || "");
+    if (first) return (a < 0 ? MINUS : "") + body;
+    return (a < 0 ? " " + MINUS + " " : " + ") + body;
+  };
+  // Polynom-Term aus [[koeff, variable], ...]
+  const poly = (terms) => {
+    let out = "";
+    for (const [a, v] of terms) {
+      if (a === 0) continue;
+      out += coef(a, v, out === "");
+    }
+    return out || "0";
+  };
+
+  const gcd = (a, b) => {
+    a = Math.abs(a);
+    b = Math.abs(b);
+    while (b) [a, b] = [b, a % b];
+    return a;
+  };
+
+  /* ---------- Eingaben auswerten ---------- */
+  // Akzeptiert 12,5 · 12.5 · 1.234,50 · −3 · 3/4 · 12 € · 5 %
+  function parseNumber(raw) {
+    if (raw == null) return NaN;
+    let s = String(raw).trim().replace(/[−–]/g, "-").replace(/\s|€|%|°/g, "");
+    if (!s) return NaN;
+    if (/^-?\d+(?:[.,]\d+)?\/-?\d+(?:[.,]\d+)?$/.test(s)) {
+      const [p, q] = s.split("/").map((t) => parseNumber(t));
+      return q === 0 ? NaN : p / q;
+    }
+    if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+    else if (/^-?\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, ""); // 1.234 als Tausender
+    if (!/^-?\d*\.?\d+$/.test(s)) return NaN;
+    return parseFloat(s);
+  }
+
+  /* ---------- SVG: Koordinatensystem ---------- */
+  function plot({ fns = [], points = [], xr = [-6, 6], yr = [-6, 6], w = 320, h = 320 }) {
+    const pad = 22;
+    const sx = (x) => pad + ((x - xr[0]) / (xr[1] - xr[0])) * (w - 2 * pad);
+    const sy = (y) => h - pad - ((y - yr[0]) / (yr[1] - yr[0])) * (h - 2 * pad);
+    let g = "";
+    const stepX = xr[1] - xr[0] > 16 ? 2 : 1;
+    const stepY = yr[1] - yr[0] > 16 ? 2 : 1;
+    for (let x = Math.ceil(xr[0]); x <= xr[1]; x += 1)
+      g += `<line x1="${sx(x)}" y1="${sy(yr[0])}" x2="${sx(x)}" y2="${sy(yr[1])}" class="pl-grid"/>`;
+    for (let y = Math.ceil(yr[0]); y <= yr[1]; y += 1)
+      g += `<line x1="${sx(xr[0])}" y1="${sy(y)}" x2="${sx(xr[1])}" y2="${sy(y)}" class="pl-grid"/>`;
+    g += `<line x1="${sx(xr[0])}" y1="${sy(0)}" x2="${sx(xr[1])}" y2="${sy(0)}" class="pl-axis"/>`;
+    g += `<line x1="${sx(0)}" y1="${sy(yr[0])}" x2="${sx(0)}" y2="${sy(yr[1])}" class="pl-axis"/>`;
+    g += `<text x="${sx(xr[1]) - 4}" y="${sy(0) - 6}" class="pl-lab" text-anchor="end">x</text>`;
+    g += `<text x="${sx(0) + 6}" y="${sy(yr[1]) + 10}" class="pl-lab">y</text>`;
+    for (let x = Math.ceil(xr[0] / stepX) * stepX; x <= xr[1]; x += stepX)
+      if (x !== 0 && x !== xr[1])
+        g += `<text x="${sx(x)}" y="${sy(0) + 13}" class="pl-num" text-anchor="middle">${num(x)}</text>`;
+    for (let y = Math.ceil(yr[0] / stepY) * stepY; y <= yr[1]; y += stepY)
+      if (y !== 0 && y !== yr[1])
+        g += `<text x="${sx(0) - 5}" y="${sy(y) + 4}" class="pl-num" text-anchor="end">${num(y)}</text>`;
+    fns.forEach((fn, i) => {
+      let d = "";
+      const n = 200;
+      let pen = false;
+      for (let k = 0; k <= n; k++) {
+        const x = xr[0] + ((xr[1] - xr[0]) * k) / n;
+        const y = fn.f(x);
+        if (!isFinite(y) || y < yr[0] - 2 || y > yr[1] + 2) {
+          pen = false;
+          continue;
+        }
+        d += (pen ? "L" : "M") + sx(x).toFixed(1) + " " + sy(y).toFixed(1);
+        pen = true;
+      }
+      g += `<path d="${d}" class="pl-fn pl-fn${i % 3}" fill="none" clip-path="url(#plc)"/>`;
+      if (fn.label) {
+        const lx = fn.lx != null ? fn.lx : xr[1] - 1.2;
+        g += `<text x="${sx(lx)}" y="${sy(fn.f(lx)) - 8}" class="pl-fnlab pl-t${i % 3}">${fn.label}</text>`;
+      }
+    });
+    for (const p of points) {
+      g += `<circle cx="${sx(p.x)}" cy="${sy(p.y)}" r="4" class="pl-pt"/>`;
+      if (p.label)
+        g += `<text x="${sx(p.x) + 7}" y="${sy(p.y) - 7}" class="pl-ptlab">${p.label}</text>`;
+    }
+    return `<div class="plot"><svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Koordinatensystem">
+      <defs><clipPath id="plc"><rect x="${pad}" y="${pad}" width="${w - 2 * pad}" height="${h - 2 * pad}"/></clipPath></defs>
+      <rect x="0" y="0" width="${w}" height="${h}" class="pl-bg"/>${g}</svg></div>`;
+  }
+
+  /* ---------- SVG: rechtwinkliges Dreieck ---------- */
+  // Rechter Winkel bei B. Seiten: ank = AB (Ankathete zu α), geg = BC (Gegenkathete zu α), hyp = AC.
+  function triangle({ ank = "", geg = "", hyp = "", alpha = "" }) {
+    const A = [30, 170], B = [270, 170], C = [270, 40];
+    return `<div class="plot tri"><svg viewBox="0 0 320 210" role="img" aria-label="Rechtwinkliges Dreieck">
+      <polygon points="${A} ${B} ${C}" class="tri-shape"/>
+      <polyline points="252,170 252,152 270,152" class="tri-right" fill="none"/>
+      <circle cx="263" cy="161" r="1.8" class="tri-dot"/>
+      <path d="M 78 170 A 48 48 0 0 0 72.2 147.2" class="tri-arc" fill="none"/>
+      <text x="84" y="162" class="tri-lab">${alpha || "α"}</text>
+      <text x="150" y="194" class="tri-lab" text-anchor="middle">${ank}</text>
+      <text x="282" y="110" class="tri-lab">${geg}</text>
+      <text x="138" y="92" class="tri-lab" text-anchor="end">${hyp}</text>
+      <text x="16" y="186" class="tri-v">A</text><text x="276" y="188" class="tri-v">B</text><text x="276" y="36" class="tri-v">C</text>
+    </svg></div>`;
+  }
+
+  LernApp.u = { R, RNZ, pick, shuffle, round, num, fix, eur, pct, par, coef, poly, gcd, MINUS, parseNumber, plot, triangle };
+})();
+
+</script>
+<script>
+/* Fach Mathematik – Abschlussprüfung Wirtschaftsschule Bayern.
+   Jedes Thema hat eine Erklärung (theory), Formeln für die Formelsammlung (formulas)
+   und Generatoren, die bei jedem Aufruf eine neue Aufgabe mit Lösungsweg erzeugen.
+
+   Aufgabenformat:
+   { q: HTML, fig?: HTML, fields: [{ label, ans, dp?, unit? }], unordered?: true,
+     mc?: { options: [HTML], correct: Index }, hint: HTML, steps: [HTML] }
+   dp = verlangte Nachkommastellen (Toleranz ±1 in der letzten Stelle); ohne dp → exakt. */
+(function () {
+  "use strict";
+  const { R, RNZ, pick, shuffle, round, num, fix, eur, pct, par, coef, poly, gcd, MINUS, plot, triangle } = LernApp.u;
+  const M = MINUS;
+  const F = (s) => `<div class="formel">${s}</div>`;
+  const lin = (m, b) => "y = " + poly([[m, "x"], [b, ""]]);
+
+  const topics = [];
+  const T = (t) => topics.push(t);
+
+  /* =====================================================================
+     1  Dreisatz & Verteilungsrechnung
+     ===================================================================== */
+  T({
+    id: "dreisatz",
+    title: "Dreisatz & Verteilungsrechnung",
+    short: "Proportional, antiproportional, Gewinnverteilung",
+    formulas: [
+      ["Proportional (je mehr, desto mehr)", "Wert für 1 = Wert ÷ Menge, dann × neue Menge"],
+      ["Antiproportional (je mehr, desto weniger)", "Gesamtmenge = Menge × Wert, dann ÷ neue Menge"],
+      ["Verteilung im Verhältnis a : b", "1 Teil = Gesamt ÷ (a + b)"],
+    ],
+    theory: `
+      <p>Beim Dreisatz schließt du in drei Schritten von einer bekannten auf eine gesuchte Größe: <b>gegeben → Einheit (1) → gesucht</b>.</p>
+      <h3>Proportional</h3>
+      <p>Doppelte Menge, doppelter Preis. Auf die Einheit schließt du durch <b>Teilen</b>, auf die neue Menge durch <b>Malnehmen</b>.</p>
+      <div class="beispiel"><b>Beispiel:</b> 4 kg kosten 10,00 €. Was kosten 7 kg?<br>
+      1 kg: 10,00 € ÷ 4 = 2,50 € &nbsp;→&nbsp; 7 kg: 2,50 € × 7 = <b>17,50 €</b></div>
+      <h3>Antiproportional</h3>
+      <p>Doppelt so viele Arbeiter brauchen halb so lange. Hier rechnest du genau umgekehrt: erst <b>malnehmen</b>, dann <b>teilen</b>.</p>
+      <div class="beispiel"><b>Beispiel:</b> 6 Arbeiter brauchen 10 Tage. Wie lange brauchen 4?<br>
+      1 Arbeiter: 6 × 10 = 60 Tage &nbsp;→&nbsp; 4 Arbeiter: 60 ÷ 4 = <b>15 Tage</b></div>
+      <h3>Verteilungsrechnung</h3>
+      <p>Typisch in der Wirtschaft: Ein Gewinn wird im Verhältnis der Kapitalanteile verteilt. Zähle alle Teile zusammen und berechne den Wert eines Teils.</p>
+      <div class="beispiel"><b>Beispiel:</b> 9.000 € im Verhältnis 2 : 3 : 4 verteilen.<br>
+      9 Teile → 1 Teil = 1.000 € → Anteile <b>2.000 €, 3.000 €, 4.000 €</b></div>`,
+    gens: [
+      function () {
+        const items = pick([
+          ["kg Äpfel", "kg"],
+          ["Liter Heizöl", "Liter"],
+          ["m Stoff", "m"],
+          ["Druckerpatronen", "Stück"],
+        ]);
+        const unit = round(R(12, 48) / 10 + pick([0, 0.05]), 2);
+        const a = R(3, 9);
+        let b = R(4, 15);
+        if (b === a) b++;
+        const pa = round(unit * a, 2);
+        const ans = round(pa / a * b, 2);
+        return {
+          q: `${a} ${items[0]} kosten ${eur(pa)}. Wie viel kosten ${b} ${items[0]}?`,
+          fields: [{ label: "Preis", ans, dp: 2, unit: "€" }],
+          hint: "Proportional: Rechne zuerst den Preis für 1 " + items[1] + " aus.",
+          steps: [
+            `1 ${items[1]}: ${eur(pa)} ÷ ${a} = ${eur(pa / a)}`,
+            `${b} ${items[1]}: ${eur(pa / a)} × ${b} = <b>${eur(ans)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const [who, what] = pick([
+          ["Maschinen", "Stunden"],
+          ["Arbeiter", "Tage"],
+          ["Lkw", "Fahrten"],
+        ]);
+        let a, t, b, total;
+        do {
+          a = R(3, 12);
+          t = R(4, 20);
+          total = a * t;
+          b = R(2, 16);
+        } while (b === a || total % b !== 0);
+        const ans = total / b;
+        return {
+          q: `${a} ${who} brauchen für einen Auftrag ${t} ${what}. Wie viele ${what} brauchen ${b} ${who} (gleiche Leistung)?`,
+          fields: [{ label: what, ans }],
+          hint: "Antiproportional: Mehr " + who + " → weniger " + what + ". Erst malnehmen, dann teilen.",
+          steps: [
+            `1 ${who.replace(/n$/, "")}: ${a} × ${t} = ${total} ${what}`,
+            `${b} ${who}: ${total} ÷ ${b} = <b>${num(ans)} ${what}</b>`,
+          ],
+        };
+      },
+      function () {
+        const parts = pick([[2, 3], [3, 5], [1, 4], [2, 5], [3, 4], [2, 3, 5], [1, 2, 3], [3, 4, 5]]);
+        const sum = parts.reduce((s, x) => s + x, 0);
+        const one = R(4, 40) * 250;
+        const total = one * sum;
+        const names = ["A", "B", "C"];
+        const idx = R(0, parts.length - 1);
+        return {
+          q: `Der Gewinn einer OHG von ${eur(total)} wird im Verhältnis ${parts.join(" : ")} auf die Gesellschafter ${names.slice(0, parts.length).join(", ")} verteilt. Wie viel erhält Gesellschafter ${names[idx]}?`,
+          fields: [{ label: "Anteil " + names[idx], ans: one * parts[idx], dp: 2, unit: "€" }],
+          hint: "Zähle alle Teile zusammen und berechne, was 1 Teil wert ist.",
+          steps: [
+            `Teile gesamt: ${parts.join(" + ")} = ${sum}`,
+            `1 Teil: ${eur(total)} ÷ ${sum} = ${eur(one)}`,
+            `${names[idx]}: ${parts[idx]} × ${eur(one)} = <b>${eur(one * parts[idx])}</b>`,
+          ],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     2  Prozentrechnung
+     ===================================================================== */
+  T({
+    id: "prozent",
+    title: "Prozentrechnung",
+    short: "Grundwert, Prozentwert, Rabatt, Skonto, USt",
+    formulas: [
+      ["Prozentwert", "W = G · p ÷ 100"],
+      ["Grundwert", "G = W · 100 ÷ p"],
+      ["Prozentsatz", "p = W · 100 ÷ G"],
+      ["Vermehrter Grundwert (+p %)", "neu = G · (1 + p/100)"],
+      ["Verminderter Grundwert (−p %)", "neu = G · (1 − p/100)"],
+      ["Umsatzsteuer (19 %)", "Brutto = Netto · 1,19 &nbsp;|&nbsp; Netto = Brutto ÷ 1,19"],
+    ],
+    theory: `
+      <p>Prozent heißt „von Hundert“. 1 % = 1/100 = 0,01. Es gibt drei Größen:</p>
+      <ul><li><b>Grundwert G</b> – das Ganze (100 %)</li><li><b>Prozentwert W</b> – der Anteil</li><li><b>Prozentsatz p</b> – der Anteil in Prozent</li></ul>
+      ${F("W = G · p ÷ 100")}
+      <p>Die anderen Formeln bekommst du durch Umstellen: G = W · 100 ÷ p und p = W · 100 ÷ G.</p>
+      <h3>Vermehrter und verminderter Grundwert</h3>
+      <p>Wenn etwas um p % steigt, rechnest du mit dem Faktor (1 + p/100), bei einer Senkung mit (1 − p/100).</p>
+      <div class="beispiel"><b>Beispiel:</b> Netto 250 € + 19 % USt → 250 € · 1,19 = <b>297,50 €</b><br>
+      Rückwärts: Brutto 297,50 € ÷ 1,19 = 250 € netto. <span class="warn">Nicht</span> 19 % vom Bruttopreis abziehen!</div>
+      <h3>Rabatt und Skonto</h3>
+      <p>Das Kalkulationsschema im Einkauf:</p>
+      <div class="schema"><div>Listeneinkaufspreis</div><div>− Rabatt (vom Listenpreis)</div><div class="sum">= Zieleinkaufspreis</div><div>− Skonto (vom Zielpreis)</div><div class="sum">= Bareinkaufspreis</div></div>
+      <div class="beispiel"><b>Beispiel:</b> Listenpreis 800 €, 10 % Rabatt, 2 % Skonto<br>
+      800 € − 80 € = 720 € &nbsp;→&nbsp; 720 € − 14,40 € = <b>705,60 €</b></div>`,
+    gens: [
+      function () {
+        const students = Math.random() < 0.34;
+        const G = students ? R(3, 12) * 100 : R(4, 80) * 25;
+        const p = students ? pick([5, 8, 12, 15, 20, 24, 35, 40]) : pick([2, 3, 4, 5, 7.5, 8, 12, 12.5, 15, 16, 18, 20, 24, 35]);
+        const W = round(G * p / 100, 2);
+        const ctx = students ? [`Von ${num(G)} Schülern der Schule kommen ${pct(p)} mit dem Fahrrad. Wie viele Schüler sind das?`, "Schüler"] : pick([
+          [`Ein Fahrrad kostet ${eur(G)}. Der Händler gewährt ${pct(p)} Nachlass. Wie hoch ist der Nachlass in Euro?`, "Nachlass"],
+          [`Ein Betrieb hat Personalkosten von ${eur(G)}. ${pct(p)} davon sind Sozialabgaben. Wie hoch sind die Sozialabgaben?`, "Sozialabgaben"],
+        ]);
+        const isEur = ctx[1] !== "Schüler";
+        return {
+          q: ctx[0],
+          fields: [{ label: ctx[1], ans: W, dp: 2, unit: isEur ? "€" : "" }],
+          hint: "Gesucht ist der Prozentwert: W = G · p ÷ 100",
+          steps: [`W = ${num(G)} · ${num(p)} ÷ 100 = <b>${isEur ? eur(W) : num(W)}</b>`],
+        };
+      },
+      function () {
+        const p = pick([4, 5, 8, 12.5, 15, 20, 25, 30, 40]);
+        const G = R(3, 60) * 40;
+        const W = round(G * p / 100, 2);
+        return {
+          q: `Eine Verkäuferin erhält ${pct(p)} Provision. Im Mai bekam sie ${eur(W)} Provision. Wie hoch war ihr Umsatz?`,
+          fields: [{ label: "Umsatz", ans: G, dp: 2, unit: "€" }],
+          hint: "Der Umsatz ist der Grundwert (100 %). G = W · 100 ÷ p",
+          steps: [`G = ${eur(W)} · 100 ÷ ${num(p)} = <b>${eur(G)}</b>`],
+        };
+      },
+      function () {
+        const G = R(16, 30) * 50;
+        const W = R(4, Math.floor(G / 50)) * 5 + pick([0, 2.5]);
+        const p = round(W / G * 100, 2);
+        return {
+          q: `Eine Auszubildende spart von ihrer Ausbildungsvergütung (${eur(G)}) monatlich ${eur(W)}. Wie viel Prozent sind das? (Runde auf 2 Nachkommastellen.)`,
+          fields: [{ label: "Prozentsatz", ans: p, dp: 2, unit: "%" }],
+          hint: "p = W · 100 ÷ G",
+          steps: [`p = ${eur(W)} · 100 ÷ ${eur(G)} = <b>${pct(p)}</b>`],
+        };
+      },
+      function () {
+        const L = R(8, 90) * 25;
+        const r = pick([5, 8, 10, 12, 15, 20, 25]);
+        const s = pick([2, 3]);
+        const rab = round(L * r / 100, 2);
+        const ziel = round(L - rab, 2);
+        const sk = round(ziel * s / 100, 2);
+        const bar = round(ziel - sk, 2);
+        return {
+          q: `Ein Großhändler bietet eine Ware zum Listeneinkaufspreis von ${eur(L)} an. Er gewährt ${pct(r)} Rabatt und bei Zahlung innerhalb von 10 Tagen ${pct(s)} Skonto. Berechne den Bareinkaufspreis.`,
+          fields: [{ label: "Bareinkaufspreis", ans: bar, dp: 2, unit: "€" }],
+          hint: "Erst Rabatt vom Listenpreis abziehen, dann Skonto vom Zieleinkaufspreis.",
+          steps: [
+            `Rabatt: ${eur(L)} · ${r} % = ${eur(rab)}`,
+            `Zieleinkaufspreis: ${eur(L)} − ${eur(rab)} = ${eur(ziel)}`,
+            `Skonto: ${eur(ziel)} · ${s} % = ${eur(sk)}`,
+            `Bareinkaufspreis: ${eur(ziel)} − ${eur(sk)} = <b>${eur(bar)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const net = R(20, 400) * 5 + pick([0, 0.5, 0.9]);
+        const brutto = round(net * 1.19, 2);
+        const netto = round(brutto / 1.19, 2);
+        const ust = round(brutto - netto, 2);
+        const askUst = Math.random() < 0.5;
+        return {
+          q: `Eine Rechnung lautet über ${eur(brutto)} einschließlich 19 % Umsatzsteuer. Wie hoch ist ${askUst ? "die enthaltene Umsatzsteuer" : "der Nettobetrag"}?`,
+          fields: [{ label: askUst ? "Umsatzsteuer" : "Nettobetrag", ans: askUst ? ust : netto, dp: 2, unit: "€" }],
+          hint: "Der Bruttobetrag entspricht 119 %. Teile durch 1,19, um auf 100 % zu kommen.",
+          steps: [
+            `Netto = ${eur(brutto)} ÷ 1,19 = ${eur(netto)}`,
+            askUst ? `USt = ${eur(brutto)} − ${eur(netto)} = <b>${eur(ust)}</b>` : `Nettobetrag: <b>${eur(netto)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const alt = R(20, 160) * 5;
+        const p = pick([-30, -25, -20, -15, -12, -10, -8, -5, 4, 5, 6, 8, 10, 12, 15, 20, 25, 40]);
+        const neu = round(alt * (1 + p / 100), 2);
+        return {
+          q: `Der Preis eines Artikels ändert sich von ${eur(alt)} auf ${eur(neu)}. Um wie viel Prozent hat sich der Preis verändert? (Bei einer Senkung mit Minus eingeben.)`,
+          fields: [{ label: "Veränderung", ans: p, dp: 2, unit: "%" }],
+          hint: "Veränderung = (neu − alt) ÷ alt · 100",
+          steps: [
+            `Differenz: ${eur(neu)} − ${eur(alt)} = ${eur(neu - alt)}`,
+            `p = ${eur(neu - alt)} ÷ ${eur(alt)} · 100 = <b>${pct(p)}</b>`,
+          ],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     3  Zinsrechnung
+     ===================================================================== */
+  T({
+    id: "zins",
+    title: "Zinsrechnung",
+    short: "Jahres-, Tageszinsen, Zinseszins",
+    formulas: [
+      ["Jahreszinsen", "Z = K · p ÷ 100"],
+      ["Monatszinsen", "Z = K · p · m ÷ (100 · 12)"],
+      ["Tageszinsen (kaufmännisch)", "Z = K · p · t ÷ (100 · 360)"],
+      ["Zinseszins", "K<sub>n</sub> = K<sub>0</sub> · (1 + p/100)<sup>n</sup>"],
+    ],
+    theory: `
+      <p>Zinsen sind der Preis für geliehenes Geld. Es gilt: <b>K</b> = Kapital, <b>p</b> = Zinssatz (p. a. = pro Jahr), <b>Z</b> = Zinsen.</p>
+      ${F("Z = K · p · t ÷ (100 · 360)")}
+      <p>In der kaufmännischen Zinsrechnung hat <b>jeder Monat 30 Tage</b> und das Jahr <b>360 Tage</b>. Für ganze Jahre lässt du den Zeitfaktor weg, für Monate teilst du durch 12.</p>
+      <div class="beispiel"><b>Beispiel:</b> 4.800 € zu 2,5 % für 75 Tage<br>
+      Z = 4.800 · 2,5 · 75 ÷ 36.000 = <b>25,00 €</b></div>
+      <p><b>Umstellen:</b> Suchst du K, p oder t, stellst du die Formel nach der gesuchten Größe um, z. B. p = Z · 100 · 360 ÷ (K · t).</p>
+      <h3>Zinseszins</h3>
+      <p>Werden die Zinsen am Jahresende dem Kapital zugeschlagen, verzinsen sie sich im nächsten Jahr mit. Das Kapital wächst jedes Jahr mit dem Faktor q = 1 + p/100.</p>
+      ${F("K<sub>n</sub> = K<sub>0</sub> · q<sup>n</sup>")}
+      <div class="beispiel"><b>Beispiel:</b> 5.000 € zu 3 % für 4 Jahre<br>
+      K<sub>4</sub> = 5.000 · 1,03<sup>4</sup> = <b>5.627,54 €</b></div>`,
+    gens: [
+      function () {
+        const K = R(4, 120) * 250;
+        const p = pick([1.5, 2, 2.25, 2.5, 3, 3.5, 4, 4.5, 5, 6]);
+        const Z = round(K * p / 100, 2);
+        return {
+          q: `Frau Huber legt ${eur(K)} zu ${pct(p)} p. a. an. Wie viel Zinsen erhält sie nach einem Jahr?`,
+          fields: [{ label: "Zinsen", ans: Z, dp: 2, unit: "€" }],
+          hint: "Z = K · p ÷ 100",
+          steps: [`Z = ${num(K)} · ${num(p)} ÷ 100 = <b>${eur(Z)}</b>`],
+        };
+      },
+      function () {
+        const K = R(4, 80) * 500;
+        const p = pick([2, 3, 4, 4.5, 5, 6, 7.5, 8, 9]);
+        const t = R(12, 330);
+        const Z = round(K * p * t / 36000, 2);
+        return {
+          q: `Ein Unternehmen nimmt einen Kredit über ${eur(K)} zu ${pct(p)} p. a. für ${t} Tage auf. Berechne die Zinsen (kaufmännisch, 360 Tage).`,
+          fields: [{ label: "Zinsen", ans: Z, dp: 2, unit: "€" }],
+          hint: "Z = K · p · t ÷ (100 · 360)",
+          steps: [`Z = ${num(K)} · ${num(p)} · ${t} ÷ 36.000 = <b>${eur(Z)}</b>`],
+        };
+      },
+      function () {
+        const K = R(4, 60) * 500;
+        const m = R(2, 11);
+        const p = pick([2, 3, 4, 5, 6, 7.5, 8]);
+        const Z = round(K * p * m / 1200, 2);
+        return {
+          q: `Für ein Darlehen über ${eur(K)} mit einer Laufzeit von ${m} Monaten werden ${eur(Z)} Zinsen berechnet. Wie hoch ist der Zinssatz?`,
+          fields: [{ label: "Zinssatz p", ans: p, dp: 2, unit: "%" }],
+          hint: "Stelle Z = K · p · m ÷ 1200 nach p um.",
+          steps: [
+            `p = Z · 100 · 12 ÷ (K · m)`,
+            `p = ${num(Z)} · 1200 ÷ (${num(K)} · ${m}) = <b>${pct(p)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const K = R(8, 80) * 250;
+        const p = pick([2, 3, 4, 5]);
+        const t = R(20, 340);
+        const Zx = round(K * p * t / 36000, 2);
+        return {
+          q: `Ein Guthaben von ${eur(K)} bringt bei ${pct(p)} p. a. ${eur(Zx)} Zinsen. Wie viele Tage war das Geld angelegt?`,
+          fields: [{ label: "Tage", ans: t, dp: 0 }],
+          hint: "t = Z · 100 · 360 ÷ (K · p)",
+          steps: [`t = ${num(Zx)} · 36.000 ÷ (${num(K)} · ${num(p)}) = <b>${t} Tage</b>`],
+        };
+      },
+      function () {
+        const K = R(2, 40) * 500;
+        const p = pick([1.5, 2, 2.5, 3, 3.5, 4, 5]);
+        const n = R(3, 10);
+        const q = 1 + p / 100;
+        const Kn = round(K * Math.pow(q, n), 2);
+        return {
+          q: `${eur(K)} werden ${n} Jahre lang zu ${pct(p)} mit Zinseszins angelegt. Auf welchen Betrag wächst das Kapital?`,
+          fields: [{ label: "Endkapital", ans: Kn, dp: 2, unit: "€" }],
+          hint: "K<sub>n</sub> = K<sub>0</sub> · (1 + p/100)<sup>n</sup>",
+          steps: [`q = 1 + ${num(p)}/100 = ${num(q, 4)}`, `K<sub>${n}</sub> = ${num(K)} · ${num(q, 4)}<sup>${n}</sup> = <b>${eur(Kn)}</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     4  Terme & lineare Gleichungen
+     ===================================================================== */
+  T({
+    id: "gleichungen",
+    title: "Terme & Gleichungen",
+    short: "Umformen, Klammern, Textgleichungen",
+    formulas: [
+      ["Äquivalenzumformung", "Auf beiden Seiten dasselbe rechnen (+, −, ·, ÷ ≠ 0)"],
+      ["Klammer auflösen", "a · (b + c) = a·b + a·c"],
+      ["Minus vor Klammer", "−(b − c) = −b + c"],
+    ],
+    theory: `
+      <p>Eine Gleichung ist wie eine Waage: Was du auf der einen Seite machst, musst du auch auf der anderen machen. Ziel ist <b>x = …</b></p>
+      <ol><li>Klammern auflösen</li><li>Auf jeder Seite zusammenfassen</li><li>x-Terme auf eine Seite, Zahlen auf die andere bringen</li><li>Durch den Faktor vor x teilen</li><li>Probe machen</li></ol>
+      <div class="beispiel"><b>Beispiel:</b> 3(x − 2) = x + 8<br>
+      3x − 6 = x + 8 &nbsp;| − x<br>2x − 6 = 8 &nbsp;| + 6<br>2x = 14 &nbsp;| ÷ 2<br><b>x = 7</b> &nbsp; Probe: 3 · 5 = 15 und 7 + 8 = 15 ✓</div>
+      <p><b>Tipp:</b> Steht ein Minus vor einer Klammer, drehen sich beim Auflösen alle Vorzeichen in der Klammer um.</p>`,
+    gens: [
+      function () {
+        const x = RNZ(-9, 12);
+        let a = RNZ(-6, 9), c = RNZ(-6, 9);
+        while (c === a) c = RNZ(-6, 9);
+        const b = R(-15, 15);
+        const d = a * x + b - c * x;
+        return {
+          q: `Löse die Gleichung: <span class="term">${poly([[a, "x"], [b, ""]])} = ${poly([[c, "x"], [d, ""]])}</span>`,
+          fields: [{ label: "x", ans: x }],
+          hint: "Bringe alle x auf die linke Seite und alle Zahlen auf die rechte.",
+          steps: [
+            `${poly([[a, "x"], [b, ""]])} = ${poly([[c, "x"], [d, ""]])} &nbsp;| ${c < 0 ? "+ " + num(-c) : M + " " + num(c)}x`,
+            ...(b === 0 ? [] : [`${poly([[a - c, "x"], [b, ""]])} = ${num(d)} &nbsp;| ${b < 0 ? "+ " + num(-b) : M + " " + num(b)}`]),
+            `${poly([[a - c, "x"]])} = ${num(d - b)} &nbsp;| ÷ ${par(a - c)}`,
+            `<b>x = ${num(x)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const x = RNZ(-8, 10);
+        const a = RNZ(-5, 6);
+        const b = RNZ(-7, 7);
+        let c = RNZ(-5, 6);
+        while (c === a) c = RNZ(-5, 6);
+        const d = a * (x + b) - c * x;
+        return {
+          q: `Löse die Gleichung: <span class="term">${num(a)} · (x ${b < 0 ? M + " " + num(-b) : "+ " + num(b)}) = ${poly([[c, "x"], [d, ""]])}</span>`,
+          fields: [{ label: "x", ans: x }],
+          hint: "Löse zuerst die Klammer auf: jeden Summanden mit " + num(a) + " malnehmen.",
+          steps: [
+            `Klammer auflösen: ${poly([[a, "x"], [a * b, ""]])} = ${poly([[c, "x"], [d, ""]])}`,
+            `${poly([[a - c, "x"]])} = ${num(d - a * b)}`,
+            `<b>x = ${num(x)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const x = R(2, 20);
+        const k = pick([2, 3, 4]);
+        const diff = R(2, 12);
+        const age = [x, k * x + diff];
+        const sum = age[0] + age[1];
+        return {
+          q: `Ein Vater ist ${diff} Jahre älter als das ${k}-Fache des Alters seiner Tochter. Zusammen sind beide ${sum} Jahre alt. Wie alt ist die Tochter?`,
+          fields: [{ label: "Alter Tochter", ans: x, unit: "Jahre" }],
+          hint: `Tochter = x, Vater = ${k}x + ${diff}. Stelle die Summe als Gleichung auf.`,
+          steps: [
+            `x + (${k}x + ${diff}) = ${sum}`,
+            `${k + 1}x + ${diff} = ${sum} &nbsp;| ${M} ${diff}`,
+            `${k + 1}x = ${sum - diff} &nbsp;| ÷ ${k + 1}`,
+            `<b>x = ${x}</b> (Vater: ${age[1]} Jahre)`,
+          ],
+        };
+      },
+      function () {
+        const a = pick([2, 3, 4, 5]);
+        const x = a * RNZ(-8, 12);
+        const b = R(-9, 12);
+        const c = x / a + b;
+        return {
+          q: `Löse die Gleichung: <span class="term">x/${a} ${b < 0 ? M + " " + num(-b) : "+ " + num(b)} = ${num(c)}</span>`,
+          fields: [{ label: "x", ans: x }],
+          hint: "Erst die Zahl auf die andere Seite bringen, dann mit dem Nenner malnehmen.",
+          steps: [`x/${a} = ${num(c - b)} &nbsp;| · ${a}`, `<b>x = ${num(x)}</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     5  Lineare Funktionen
+     ===================================================================== */
+  T({
+    id: "linear",
+    title: "Lineare Funktionen",
+    short: "Steigung, y-Achsenabschnitt, Schnittpunkte",
+    formulas: [
+      ["Funktionsgleichung", "y = m · x + t"],
+      ["Steigung aus zwei Punkten", "m = (y<sub>2</sub> − y<sub>1</sub>) ÷ (x<sub>2</sub> − x<sub>1</sub>)"],
+      ["y-Achsenabschnitt", "t = y<sub>1</sub> − m · x<sub>1</sub>"],
+      ["Nullstelle", "y = 0 setzen → x<sub>0</sub> = −t ÷ m"],
+      ["Schnittpunkt zweier Geraden", "Funktionsterme gleichsetzen"],
+    ],
+    theory: `
+      <p>Der Graph einer linearen Funktion ist eine <b>Gerade</b>.</p>
+      ${F("y = m · x + t")}
+      <ul><li><b>m</b> = Steigung: Gehe 1 nach rechts und m nach oben (m &gt; 0 steigt, m &lt; 0 fällt).</li>
+      <li><b>t</b> = y-Achsenabschnitt: Hier schneidet die Gerade die y-Achse, im Punkt (0 | t).</li></ul>
+      ${plot({ fns: [{ f: (x) => 0.5 * x + 1, label: "y = 0,5x + 1", lx: 2.2 }, { f: (x) => -2 * x + 3, label: "y = −2x + 3", lx: -1.8 }], xr: [-5, 5], yr: [-4, 6], w: 300, h: 300 })}
+      <h3>Gerade durch zwei Punkte</h3>
+      <div class="beispiel"><b>Beispiel:</b> P(1 | 3) und Q(4 | 9)<br>
+      m = (9 − 3) ÷ (4 − 1) = 6 ÷ 3 = 2<br>t = 3 − 2 · 1 = 1 &nbsp;→&nbsp; <b>y = 2x + 1</b></div>
+      <h3>Nullstelle und Schnittpunkt</h3>
+      <p>Für die Nullstelle setzt du y = 0. Für den Schnittpunkt zweier Geraden setzt du die rechten Seiten gleich, löst nach x auf und setzt x in eine Gleichung ein, um y zu bekommen.</p>
+      <div class="beispiel"><b>Beispiel:</b> y = 2x + 1 und y = −x + 7<br>2x + 1 = −x + 7 → 3x = 6 → x = 2 → y = 5 &nbsp;→&nbsp; <b>S(2 | 5)</b></div>`,
+    gens: [
+      function () {
+        const m = pick([-3, -2, -1.5, -1, -0.5, 0.5, 1, 1.5, 2, 3, 4]);
+        const x1 = R(-5, 3);
+        const dx = pick([2, 4, 6]);
+        const x2 = x1 + dx;
+        const y1 = R(-6, 8);
+        const y2 = y1 + m * dx;
+        return {
+          q: `Eine Gerade verläuft durch die Punkte P(${num(x1)} | ${num(y1)}) und Q(${num(x2)} | ${num(y2)}). Bestimme die Steigung m.`,
+          fields: [{ label: "m", ans: m, dp: 2 }],
+          hint: "m = (y₂ − y₁) ÷ (x₂ − x₁)",
+          steps: [`m = (${num(y2)} − ${par(y1)}) ÷ (${num(x2)} − ${par(x1)}) = ${num(y2 - y1)} ÷ ${num(dx)} = <b>${num(m)}</b>`],
+        };
+      },
+      function () {
+        const m = RNZ(-3, 3) * pick([1, 1, 0.5]);
+        const t = R(-6, 6);
+        const x1 = R(-4, 4);
+        let x2 = R(-4, 6);
+        while (x2 === x1) x2 = R(-4, 6);
+        const y1 = m * x1 + t, y2 = m * x2 + t;
+        return {
+          q: `Bestimme die Gleichung der Geraden durch A(${num(x1)} | ${num(y1)}) und B(${num(x2)} | ${num(y2)}) in der Form y = mx + t.`,
+          fields: [{ label: "m", ans: m, dp: 2 }, { label: "t", ans: t, dp: 2 }],
+          hint: "Erst m mit dem Steigungsdreieck, dann einen Punkt einsetzen und nach t auflösen.",
+          steps: [
+            `m = (${num(y2)} − ${par(y1)}) ÷ (${num(x2)} − ${par(x1)}) = ${num(y2 - y1)} ÷ ${num(x2 - x1)} = ${num(m)}`,
+            `A einsetzen: ${num(y1)} = ${num(m)} · ${par(x1)} + t → t = ${num(t)}`,
+            `<b>${lin(m, t)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const m = RNZ(-3, 3);
+        const t = R(-4, 4);
+        const f = (x) => m * x + t;
+        return {
+          q: `Lies aus dem Graphen die Steigung m und den y-Achsenabschnitt t ab.`,
+          fig: plot({ fns: [{ f }], xr: [-6, 6], yr: [-6, 6], w: 300, h: 300 }),
+          fields: [{ label: "m", ans: m }, { label: "t", ans: t }],
+          hint: "t: Wo schneidet die Gerade die y-Achse? m: Gehe von einem Gitterpunkt 1 nach rechts – wie viel geht es hoch oder runter?",
+          steps: [`Schnitt mit der y-Achse bei (0 | ${num(t)}) → t = ${num(t)}`, `1 nach rechts, ${num(Math.abs(m))} nach ${m > 0 ? "oben" : "unten"} → m = ${num(m)}`, `<b>${lin(m, t)}</b>`],
+        };
+      },
+      function () {
+        const m = pick([-4, -2.5, -2, -1.5, -0.5, 0.5, 1.5, 2, 2.5, 3, 4, 5]);
+        const x0 = round(R(-16, 16) / 2, 1);
+        const t = round(-m * x0, 2);
+        if (t === 0) return topics[4].gens[3]();
+        return {
+          q: `Berechne die Nullstelle der Funktion <span class="term">${lin(m, t)}</span>.`,
+          fields: [{ label: "x₀", ans: x0, dp: 2 }],
+          hint: "Setze y = 0 und löse nach x auf.",
+          steps: [`0 = ${poly([[m, "x"], [t, ""]])} &nbsp;| ${t < 0 ? "+ " + num(-t) : M + " " + num(t)}`, `${poly([[m, "x"]])} = ${num(-t)} &nbsp;| ÷ ${par(m)}`, `<b>x₀ = ${num(x0)}</b>`],
+        };
+      },
+      function () {
+        const x = R(-5, 6), y = R(-6, 8);
+        const m1 = RNZ(-4, 4);
+        let m2 = RNZ(-4, 4);
+        while (m2 === m1) m2 = RNZ(-4, 4);
+        const t1 = y - m1 * x, t2 = y - m2 * x;
+        return {
+          q: `Berechne den Schnittpunkt S der Geraden <span class="term">g: ${lin(m1, t1)}</span> und <span class="term">h: ${lin(m2, t2)}</span>.`,
+          fields: [{ label: "x", ans: x }, { label: "y", ans: y }],
+          hint: "Setze die beiden Funktionsterme gleich.",
+          steps: [
+            `${poly([[m1, "x"], [t1, ""]])} = ${poly([[m2, "x"], [t2, ""]])}`,
+            `${poly([[m1 - m2, "x"]])} = ${num(t2 - t1)} → x = ${num(x)}`,
+            `y = ${num(m1)} · ${par(x)} ${t1 < 0 ? M + " " + num(-t1) : "+ " + num(t1)} = ${num(y)}`,
+            `<b>S(${num(x)} | ${num(y)})</b>`,
+          ],
+        };
+      },
+      function () {
+        const m = RNZ(-3, 4), t = R(-5, 5);
+        const px = R(-4, 5);
+        const on = Math.random() < 0.5;
+        const py = m * px + t + (on ? 0 : pick([-2, -1, 1, 2]));
+        return {
+          q: `Liegt der Punkt P(${num(px)} | ${num(py)}) auf der Geraden <span class="term">${lin(m, t)}</span>?`,
+          mc: { options: ["Ja, P liegt auf der Geraden.", "Nein, P liegt nicht auf der Geraden."], correct: on ? 0 : 1 },
+          hint: "Setze x = " + num(px) + " ein und vergleiche das Ergebnis mit der y-Koordinate von P.",
+          steps: [`y = ${num(m)} · ${par(px)} ${t < 0 ? M + " " + num(-t) : "+ " + num(t)} = ${num(m * px + t)}`, on ? `${num(m * px + t)} = ${num(py)} → <b>P liegt auf der Geraden.</b>` : `${num(m * px + t)} ≠ ${num(py)} → <b>P liegt nicht auf der Geraden.</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     6  Lineare Gleichungssysteme
+     ===================================================================== */
+  const eq2 = (a, b, c) => `${poly([[a, "x"], [b, "y"]])} = ${num(c)}`;
+  T({
+    id: "lgs",
+    title: "Lineare Gleichungssysteme",
+    short: "Einsetzen, Gleichsetzen, Addieren",
+    formulas: [
+      ["Einsetzungsverfahren", "Eine Gleichung nach x oder y auflösen, in die andere einsetzen"],
+      ["Gleichsetzungsverfahren", "Beide Gleichungen nach derselben Variablen auflösen, gleichsetzen"],
+      ["Additionsverfahren", "Gleichungen so vervielfachen, dass eine Variable beim Addieren wegfällt"],
+    ],
+    theory: `
+      <p>Zwei Gleichungen mit zwei Unbekannten x und y. Die Lösung ist das Zahlenpaar, das <b>beide</b> Gleichungen erfüllt – grafisch der Schnittpunkt zweier Geraden.</p>
+      <h3>Additionsverfahren</h3>
+      <div class="beispiel">
+        I: &nbsp;2x + 3y = 12<br>II: &nbsp;x − y = 1 &nbsp;| · 3<br>
+        II': 3x − 3y = 3<br>
+        I + II': 5x = 15 → <b>x = 3</b><br>
+        in II: 3 − y = 1 → <b>y = 2</b> &nbsp;&nbsp; L = {(3 | 2)}</div>
+      <h3>Einsetzungsverfahren</h3>
+      <p>Praktisch, wenn eine Gleichung schon nach x oder y aufgelöst ist, z. B. y = 2x − 1. Dann setzt du „2x − 1“ für y in die andere Gleichung ein.</p>
+      <h3>Textaufgaben</h3>
+      <p>Lege zuerst fest, wofür x und y stehen (z. B. x = Anzahl Erwachsene, y = Anzahl Kinder). Dann suchst du zwei Aussagen im Text: meist eine über die <b>Anzahl</b> und eine über den <b>Betrag</b>.</p>
+      <p>Mögliche Lösungsmengen: genau eine Lösung (Geraden schneiden sich), keine Lösung (parallel), unendlich viele (identisch).</p>`,
+    gens: [
+      function () {
+        const x = R(-5, 7), y = R(-5, 7);
+        let a1, b1, a2, b2;
+        do {
+          a1 = RNZ(-5, 6); b1 = RNZ(-5, 6); a2 = RNZ(-5, 6); b2 = RNZ(-5, 6);
+        } while (a1 * b2 - a2 * b1 === 0);
+        const c1 = a1 * x + b1 * y, c2 = a2 * x + b2 * y;
+        const k = a1 * b2 - a2 * b1;
+        return {
+          q: `Löse das Gleichungssystem:<div class="lgs">I: &nbsp;${eq2(a1, b1, c1)}<br>II: ${eq2(a2, b2, c2)}</div>`,
+          fields: [{ label: "x", ans: x }, { label: "y", ans: y }],
+          hint: "Additionsverfahren: Multipliziere die Gleichungen so, dass vor y (oder x) dieselbe Zahl mit unterschiedlichem Vorzeichen steht.",
+          steps: [
+            `I · ${par(b2)}: ${eq2(a1 * b2, b1 * b2, c1 * b2)}`,
+            `II · ${par(b1)}: ${eq2(a2 * b1, b1 * b2, c2 * b1)}`,
+            `Subtrahieren: ${poly([[k, "x"]])} = ${num(c1 * b2 - c2 * b1)} → <b>x = ${num(x)}</b>`,
+            `x in I einsetzen: ${num(a1)} · ${par(x)} ${b1 < 0 ? M : "+"} ${num(Math.abs(b1))}y = ${num(c1)} → <b>y = ${num(y)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const x = R(-4, 8);
+        const m = RNZ(-3, 3), t = R(-5, 5);
+        const y = m * x + t;
+        const a = RNZ(-4, 5), b = RNZ(-4, 5);
+        if (a + b * m === 0) return topics[5].gens[1]();
+        const c = a * x + b * y;
+        return {
+          q: `Löse mit dem Einsetzungsverfahren:<div class="lgs">I: &nbsp;${lin(m, t)}<br>II: ${eq2(a, b, c)}</div>`,
+          fields: [{ label: "x", ans: x }, { label: "y", ans: y }],
+          hint: "Setze den Term aus I für y in Gleichung II ein.",
+          steps: [
+            `${poly([[a, "x"]])} ${b < 0 ? M : "+"} ${num(Math.abs(b))} · (${poly([[m, "x"], [t, ""]])}) = ${num(c)}`,
+            `${poly([[a + b * m, "x"], [b * t, ""]])} = ${num(c)}`,
+            `${poly([[a + b * m, "x"]])} = ${num(c - b * t)} → <b>x = ${num(x)}</b>`,
+            `y = ${num(m)} · ${par(x)} ${t < 0 ? M + " " + num(-t) : "+ " + num(t)} = <b>${num(y)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const [A, B, pa, pb, ort] = pick([
+          ["Erwachsenenkarten", "Kinderkarten", pick([9, 10, 11, 12, 14]), pick([4, 5, 6, 7]), "Das Kino"],
+          ["Kugelschreiber", "Bleistifte", pick([2.5, 3, 3.5, 4]), pick([0.5, 1, 1.5]), "Der Schreibwarenladen"],
+          ["Tagestickets", "Kurzstrecken", pick([7.8, 8.5, 9.2]), pick([1.9, 2.1, 2.3]), "Der Automat"],
+        ]);
+        const x = R(8, 60), y = R(8, 60);
+        const n = x + y, E = round(pa * x + pb * y, 2);
+        return {
+          q: `${ort} verkauft ${A} zu ${eur(pa)} und ${B} zu ${eur(pb)}. An einem Tag werden ${n} Stück verkauft und dabei ${eur(E)} eingenommen. Wie viele ${A} und wie viele ${B} wurden verkauft?`,
+          fields: [{ label: A, ans: x }, { label: B, ans: y }],
+          hint: `x = ${A}, y = ${B}. Gleichung I: Anzahl, Gleichung II: Einnahmen.`,
+          steps: [
+            `I: x + y = ${n}`,
+            `II: ${num(pa)}x + ${num(pb)}y = ${num(E)}`,
+            `Aus I: y = ${n} − x, in II: ${num(pa)}x + ${num(pb)}(${n} − x) = ${num(E)}`,
+            `${num(pa - pb)}x = ${num(E - pb * n)} → <b>x = ${x}</b>, <b>y = ${y}</b>`,
+          ],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     7  Kosten, Erlös, Gewinn
+     ===================================================================== */
+  T({
+    id: "kosten",
+    title: "Kosten, Erlös & Gewinn",
+    short: "Break-even-Point, Deckungsbeitrag, Stückkosten",
+    formulas: [
+      ["Gesamtkosten", "K(x) = k<sub>v</sub> · x + K<sub>f</sub>"],
+      ["Erlös (Umsatz)", "E(x) = p · x"],
+      ["Gewinn", "G(x) = E(x) − K(x)"],
+      ["Deckungsbeitrag je Stück", "db = p − k<sub>v</sub>"],
+      ["Gewinnschwelle (Break-even)", "x = K<sub>f</sub> ÷ (p − k<sub>v</sub>)"],
+      ["Stückkosten", "k(x) = K(x) ÷ x"],
+    ],
+    theory: `
+      <p>Ein Betrieb stellt x Stück eines Produkts her. Die Kosten bestehen aus zwei Teilen:</p>
+      <ul><li><b>Fixkosten K<sub>f</sub></b> fallen immer an, egal wie viel produziert wird (Miete, Gehälter).</li>
+      <li><b>Variable Kosten k<sub>v</sub></b> pro Stück (Material, Energie) – sie steigen mit der Menge.</li></ul>
+      ${F("K(x) = k<sub>v</sub> · x + K<sub>f</sub> &nbsp;&nbsp;&nbsp; E(x) = p · x &nbsp;&nbsp;&nbsp; G(x) = E(x) − K(x)")}
+      ${plot({ fns: [{ f: (x) => 0.5 * x + 4, label: "K(x)", lx: 9.5 }, { f: (x) => 1 * x, label: "E(x)", lx: 10.5 }], points: [{ x: 8, y: 8, label: "BEP" }], xr: [0, 12], yr: [0, 12], w: 300, h: 300 })}
+      <p>Am <b>Break-even-Point (Gewinnschwelle)</b> schneiden sich Kosten- und Erlösgerade: E(x) = K(x). Darunter macht der Betrieb Verlust, darüber Gewinn.</p>
+      <div class="beispiel"><b>Beispiel:</b> K<sub>f</sub> = 6.000 €, k<sub>v</sub> = 15 €, p = 25 €<br>
+      25x = 15x + 6.000 → 10x = 6.000 → <b>x = 600 Stück</b><br>
+      Der Deckungsbeitrag von 10 € je Stück deckt die Fixkosten nach 600 Stück.</div>
+      <p><b>Stückkosten</b> k(x) = K(x) ÷ x sinken mit steigender Menge, weil sich die Fixkosten auf mehr Stück verteilen.</p>`,
+    gens: [
+      function () {
+        const kv = R(4, 60);
+        const db = R(2, 30);
+        const p = kv + db;
+        const x = R(4, 60) * 25;
+        const Kf = db * x;
+        return {
+          q: `Ein Betrieb hat Fixkosten von ${eur(Kf)} und variable Kosten von ${eur(kv)} je Stück. Das Produkt wird für ${eur(p)} verkauft. Berechne die Gewinnschwelle (Break-even-Point).`,
+          fields: [{ label: "Menge", ans: x, unit: "Stück" }],
+          hint: "Setze E(x) = K(x) oder teile die Fixkosten durch den Deckungsbeitrag je Stück.",
+          steps: [
+            `E(x) = K(x): ${num(p)}x = ${num(kv)}x + ${num(Kf)}`,
+            `${num(db)}x = ${num(Kf)}`,
+            `<b>x = ${num(x)} Stück</b>`,
+          ],
+        };
+      },
+      function () {
+        const kv = R(5, 40), p = kv + R(3, 25);
+        const Kf = R(10, 80) * 100;
+        const x = R(4, 60) * 20;
+        const G = (p - kv) * x - Kf;
+        return {
+          q: `K(x) = ${num(kv)}x + ${num(Kf)} und E(x) = ${num(p)}x (in €). Berechne den Gewinn bei einer Absatzmenge von ${num(x)} Stück. (Verlust mit Minus.)`,
+          fields: [{ label: "Gewinn", ans: G, dp: 2, unit: "€" }],
+          hint: "G(x) = E(x) − K(x)",
+          steps: [
+            `E(${num(x)}) = ${num(p)} · ${num(x)} = ${eur(p * x)}`,
+            `K(${num(x)}) = ${num(kv)} · ${num(x)} + ${num(Kf)} = ${eur(kv * x + Kf)}`,
+            `G = ${eur(p * x)} − ${eur(kv * x + Kf)} = <b>${eur(G)}</b>${G < 0 ? " (Verlust)" : ""}`,
+          ],
+        };
+      },
+      function () {
+        const kv = R(3, 30), Kf = R(4, 60) * 500;
+        const x = pick([100, 200, 250, 400, 500, 800, 1000, 1250]);
+        const k = round((kv * x + Kf) / x, 2);
+        return {
+          q: `Die Gesamtkosten eines Betriebs werden durch K(x) = ${num(kv)}x + ${num(Kf)} beschrieben. Berechne die Stückkosten bei ${num(x)} Stück.`,
+          fields: [{ label: "Stückkosten", ans: k, dp: 2, unit: "€" }],
+          hint: "k(x) = K(x) ÷ x",
+          steps: [`K(${num(x)}) = ${num(kv)} · ${num(x)} + ${num(Kf)} = ${eur(kv * x + Kf)}`, `k = ${eur(kv * x + Kf)} ÷ ${num(x)} = <b>${eur(k)}</b>`],
+        };
+      },
+      function () {
+        const kv = R(5, 40), db = R(4, 25), p = kv + db;
+        const Kf = R(10, 60) * 250;
+        let Gz, x;
+        do {
+          Gz = R(2, 40) * 250;
+          x = (Gz + Kf) / db;
+        } while (!Number.isInteger(x));
+        return {
+          q: `Fixkosten ${eur(Kf)}, variable Stückkosten ${eur(kv)}, Verkaufspreis ${eur(p)}. Wie viele Stück muss der Betrieb verkaufen, um einen Gewinn von ${eur(Gz)} zu erzielen?`,
+          fields: [{ label: "Menge", ans: x, unit: "Stück" }],
+          hint: "G(x) = (p − k_v) · x − K_f. Setze G(x) gleich dem gewünschten Gewinn.",
+          steps: [`${num(Gz)} = ${num(db)}x − ${num(Kf)}`, `${num(db)}x = ${num(Gz + Kf)}`, `<b>x = ${num(x)} Stück</b>`],
+        };
+      },
+      function () {
+        const kv = R(6, 40), db = R(3, 30);
+        const p = kv + db;
+        const x1 = R(2, 10) * 100, x2 = x1 + R(1, 8) * 100;
+        const Kf = R(5, 50) * 200;
+        const K1 = kv * x1 + Kf, K2 = kv * x2 + Kf;
+        return {
+          q: `Bei ${num(x1)} Stück betragen die Gesamtkosten ${eur(K1)}, bei ${num(x2)} Stück ${eur(K2)}. Die Kosten verlaufen linear. Bestimme die variablen Stückkosten k<sub>v</sub> und die Fixkosten K<sub>f</sub>.`,
+          fields: [{ label: "k_v", ans: kv, dp: 2, unit: "€" }, { label: "K_f", ans: Kf, dp: 2, unit: "€" }],
+          hint: "k_v ist die Steigung: Kostenzuwachs ÷ Mengenzuwachs.",
+          steps: [
+            `k<sub>v</sub> = (${num(K2)} − ${num(K1)}) ÷ (${num(x2)} − ${num(x1)}) = ${num(K2 - K1)} ÷ ${num(x2 - x1)} = <b>${eur(kv)}</b>`,
+            `K<sub>f</sub> = ${num(K1)} − ${num(kv)} · ${num(x1)} = <b>${eur(Kf)}</b>`,
+          ],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     8  Quadratische Funktionen & Gleichungen
+     ===================================================================== */
+  T({
+    id: "quadratisch",
+    title: "Quadratische Funktionen",
+    short: "Parabeln, Scheitelpunkt, Mitternachtsformel",
+    formulas: [
+      ["Allgemeine Form", "y = ax² + bx + c"],
+      ["Scheitelform", "y = a(x − d)² + e &nbsp;→&nbsp; S(d | e)"],
+      ["Scheitel aus der allgemeinen Form", "d = −b ÷ (2a), &nbsp; e = y(d)"],
+      ["Lösungsformel (Mitternachtsformel)", "x<sub>1,2</sub> = (−b ± √(b² − 4ac)) ÷ (2a)"],
+      ["Diskriminante D = b² − 4ac", "D &gt; 0: zwei Lösungen, D = 0: eine, D &lt; 0: keine"],
+    ],
+    theory: `
+      <p>Der Graph einer quadratischen Funktion heißt <b>Parabel</b>. Der tiefste bzw. höchste Punkt ist der <b>Scheitelpunkt S</b>.</p>
+      ${plot({ fns: [{ f: (x) => x * x, label: "y = x²", lx: 1.9 }, { f: (x) => -0.5 * (x - 2) ** 2 + 4, label: "y = −0,5(x − 2)² + 4", lx: -1.5 }], points: [{ x: 2, y: 4, label: "S(2|4)" }], xr: [-5, 5], yr: [-3, 7], w: 300, h: 300 })}
+      <ul><li><b>a &gt; 0</b>: nach oben geöffnet, <b>a &lt; 0</b>: nach unten geöffnet</li>
+      <li>|a| &gt; 1: schmaler als die Normalparabel, |a| &lt; 1: breiter</li></ul>
+      ${F("Scheitelform: y = a(x − d)² + e &nbsp;→&nbsp; S(d | e)")}
+      <p>Achtung beim Vorzeichen: y = (x <b>+ 3</b>)² − 1 hat den Scheitel S(<b>−3</b> | −1).</p>
+      <h3>Nullstellen mit der Mitternachtsformel</h3>
+      ${F("x<sub>1,2</sub> = (−b ± √(b² − 4ac)) ÷ (2a)")}
+      <div class="beispiel"><b>Beispiel:</b> 2x² − 4x − 6 = 0 → a = 2, b = −4, c = −6<br>
+      D = 16 + 48 = 64 → √64 = 8<br>x<sub>1</sub> = (4 + 8) ÷ 4 = <b>3</b>, &nbsp;x<sub>2</sub> = (4 − 8) ÷ 4 = <b>−1</b></div>
+      <p>Die Gleichung muss vorher in der Form ax² + bx + c = 0 stehen (rechts eine Null).</p>`,
+    gens: [
+      function () {
+        let r1 = R(-7, 7), r2 = R(-7, 7);
+        const a = pick([1, 1, -1, 2, -2, 0.5]);
+        const b = -a * (r1 + r2), c = a * r1 * r2;
+        const D = b * b - 4 * a * c;
+        if (r1 === r2 || !Number.isInteger(b) || !Number.isInteger(c)) return topics[7].gens[0]();
+        return {
+          q: `Löse die quadratische Gleichung: <span class="term">${poly([[a, "x²"], [b, "x"], [c, ""]])} = 0</span><br><small>Reihenfolge der Lösungen egal.</small>`,
+          fields: [{ label: "x₁", ans: r1 }, { label: "x₂", ans: r2 }],
+          unordered: true,
+          hint: "a = " + num(a) + ", b = " + num(b) + ", c = " + num(c) + ". Setze in die Mitternachtsformel ein.",
+          steps: [
+            `D = b² − 4ac = ${par(b)}² − 4 · ${par(a)} · ${par(c)} = ${num(D)}`,
+            `√D = ${num(Math.sqrt(D))}`,
+            `x<sub>1,2</sub> = (${num(-b)} ± ${num(Math.sqrt(D))}) ÷ ${par(2 * a)}`,
+            `<b>x₁ = ${num((-b + Math.sqrt(D)) / (2 * a))}, x₂ = ${num((-b - Math.sqrt(D)) / (2 * a))}</b>`,
+          ],
+        };
+      },
+      function () {
+        const a = pick([1, -1, 2, -2, 0.5, -0.5, 3]);
+        const d = R(-6, 6), e = R(-8, 8);
+        return {
+          q: `Gib den Scheitelpunkt der Parabel <span class="term">y = ${a === 1 ? "" : a === -1 ? M : num(a)}(x ${d > 0 ? M + " " + d : "+ " + num(-d)})² ${e < 0 ? M + " " + num(-e) : "+ " + num(e)}</span> an.`,
+          fields: [{ label: "x-Koordinate", ans: d }, { label: "y-Koordinate", ans: e }],
+          hint: "Scheitelform y = a(x − d)² + e → S(d | e). Achte auf das Vorzeichen in der Klammer!",
+          steps: [`d = ${num(d)}, e = ${num(e)} → <b>S(${num(d)} | ${num(e)})</b>`],
+        };
+      },
+      function () {
+        const d = R(-5, 5);
+        const b = -2 * d;
+        const c = R(-8, 10);
+        const e = c - d * d;
+        return {
+          q: `Bestimme den Scheitelpunkt der Parabel <span class="term">y = ${poly([[1, "x²"], [b, "x"], [c, ""]])}</span>.`,
+          fields: [{ label: "x-Koordinate", ans: d }, { label: "y-Koordinate", ans: e }],
+          hint: "x-Koordinate: d = −b ÷ (2a). Setze d dann in die Funktion ein.",
+          steps: [
+            `d = −(${num(b)}) ÷ (2 · 1) = ${num(d)}`,
+            `e = ${par(d)}² ${b < 0 ? M : "+"} ${num(Math.abs(b))} · ${par(d)} ${c < 0 ? M : "+"} ${num(Math.abs(c))} = ${num(e)}`,
+            `<b>S(${num(d)} | ${num(e)})</b>`,
+          ],
+        };
+      },
+      function () {
+        const a = pick([1, -1]);
+        const d = R(-3, 3), e = R(-3, 3);
+        const f = (x) => a * (x - d) ** 2 + e;
+        return {
+          q: `Lies den Scheitelpunkt der Normalparabel ab.`,
+          fig: plot({ fns: [{ f }], xr: [-6, 6], yr: [-6, 6], w: 300, h: 300 }),
+          fields: [{ label: "x-Koordinate", ans: d }, { label: "y-Koordinate", ans: e }],
+          hint: "Suche den tiefsten (oder höchsten) Punkt der Parabel.",
+          steps: [`Der ${a > 0 ? "tiefste" : "höchste"} Punkt liegt bei <b>S(${num(d)} | ${num(e)})</b>.`, `Funktionsgleichung: y = ${a < 0 ? M : ""}(x ${d > 0 ? M + " " + d : "+ " + num(-d)})² ${e < 0 ? M + " " + num(-e) : "+ " + num(e)}`],
+        };
+      },
+      function () {
+        const kind = R(0, 2);
+        let a = pick([1, 2, 3]);
+        let b, c;
+        if (kind === 1) {
+          const r = R(-4, 4);
+          b = -2 * a * r; c = a * r * r;
+        } else {
+          b = R(-8, 8);
+          const D0 = b * b;
+          c = kind === 0 ? Math.floor((D0 - pick([1, 4, 9, 16, 25])) / (4 * a)) : Math.floor(D0 / (4 * a)) + (a > 0 ? R(1, 5) : -R(1, 5));
+        }
+        if (Math.random() < 0.4) [a, b, c] = [-a, -b, -c];
+        const D = b * b - 4 * a * c;
+        const n = D > 0 ? 2 : D === 0 ? 1 : 0;
+        return {
+          q: `Wie viele Lösungen hat die Gleichung <span class="term">${poly([[a, "x²"], [b, "x"], [c, ""]])} = 0</span>?`,
+          mc: { options: ["keine Lösung", "genau eine Lösung", "zwei Lösungen"], correct: n },
+          hint: "Berechne die Diskriminante D = b² − 4ac.",
+          steps: [`D = ${par(b)}² − 4 · ${par(a)} · ${par(c)} = ${num(D)}`, `D ${D > 0 ? "&gt;" : D === 0 ? "=" : "&lt;"} 0 → <b>${["keine Lösung", "genau eine Lösung", "zwei Lösungen"][n]}</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     9  Exponentielles Wachstum
+     ===================================================================== */
+  T({
+    id: "exponentiell",
+    title: "Wachstum & Abnahme",
+    short: "Wachstumsfaktor, Wertverlust, Bevölkerung",
+    formulas: [
+      ["Exponentielles Wachstum", "N(t) = N<sub>0</sub> · q<sup>t</sup>"],
+      ["Wachstumsfaktor bei Zunahme um p %", "q = 1 + p/100"],
+      ["Wachstumsfaktor bei Abnahme um p %", "q = 1 − p/100"],
+      ["Lineares Wachstum (zum Vergleich)", "N(t) = N<sub>0</sub> + d · t"],
+    ],
+    theory: `
+      <p>Beim <b>exponentiellen Wachstum</b> nimmt eine Größe in jedem Zeitschritt um den gleichen <b>Prozentsatz</b> zu oder ab. Beim linearen Wachstum kommt dagegen immer der gleiche <b>Betrag</b> dazu.</p>
+      ${F("N(t) = N<sub>0</sub> · q<sup>t</sup>")}
+      <ul><li>N<sub>0</sub> = Anfangswert, t = Anzahl der Zeitschritte (z. B. Jahre)</li>
+      <li>Zunahme um 4 % → q = 1,04 &nbsp;|&nbsp; Abnahme um 15 % → q = 0,85</li></ul>
+      ${plot({ fns: [{ f: (x) => 1 * Math.pow(1.4, x), label: "q = 1,4", lx: 4.2 }, { f: (x) => 8 * Math.pow(0.7, x), label: "q = 0,7", lx: 5.5 }], xr: [0, 8], yr: [0, 10], w: 300, h: 260 })}
+      <div class="beispiel"><b>Beispiel Wertverlust:</b> Ein Firmenwagen kostet 32.000 € und verliert jährlich 20 % an Wert.<br>
+      Wert nach 3 Jahren: 32.000 · 0,8³ = <b>16.384 €</b></div>
+      <h3>Wann wird ein Wert erreicht?</h3>
+      <p>Probiere systematisch Jahr für Jahr aus (Wertetabelle mit dem Taschenrechner) oder nutze den Logarithmus: t = log(N ÷ N<sub>0</sub>) ÷ log(q).</p>`,
+    gens: [
+      function () {
+        const N0 = R(20, 300) * 100;
+        const p = pick([1.5, 2, 2.5, 3, 4, 5, 6, 8]);
+        const t = R(3, 12);
+        const q = 1 + p / 100;
+        const N = Math.round(N0 * Math.pow(q, t));
+        return {
+          q: `Eine Stadt hat ${num(N0)} Einwohner. Die Einwohnerzahl wächst jährlich um ${pct(p)}. Wie viele Einwohner hat die Stadt nach ${t} Jahren? (Runde auf ganze Einwohner.)`,
+          fields: [{ label: "Einwohner", ans: N, dp: 0 }],
+          hint: "q = 1 + p/100, dann N = N₀ · qᵗ",
+          steps: [`q = ${num(q, 4)}`, `N(${t}) = ${num(N0)} · ${num(q, 4)}<sup>${t}</sup> ≈ <b>${num(N, 0)}</b>`],
+        };
+      },
+      function () {
+        const W0 = R(8, 80) * 1000;
+        const p = pick([10, 12, 15, 20, 25, 30]);
+        const t = R(2, 7);
+        const q = 1 - p / 100;
+        const W = round(W0 * Math.pow(q, t), 2);
+        return {
+          q: `Eine Maschine wurde für ${eur(W0)} gekauft. Ihr Wert nimmt jedes Jahr um ${pct(p)} ab. Welchen Wert hat sie nach ${t} Jahren?`,
+          fields: [{ label: "Restwert", ans: W, dp: 2, unit: "€" }],
+          hint: "Abnahme um p % → q = 1 − p/100",
+          steps: [`q = 1 − ${p}/100 = ${num(q)}`, `W(${t}) = ${num(W0)} · ${num(q)}<sup>${t}</sup> = <b>${eur(W)}</b>`],
+        };
+      },
+      function () {
+        const up = Math.random() < 0.5;
+        const p = pick([1.5, 2, 3, 4.5, 6, 8, 12, 15, 20, 25, 35]);
+        const q = up ? 1 + p / 100 : 1 - p / 100;
+        return {
+          q: up ? `Eine Größe wächst pro Jahr um ${pct(p)}. Wie lautet der Wachstumsfaktor q?` : `Eine Größe nimmt pro Jahr um ${pct(p)} ab. Wie lautet der Wachstumsfaktor q?`,
+          fields: [{ label: "q", ans: round(q, 4), dp: 4 }],
+          hint: up ? "Zunahme: q = 1 + p/100" : "Abnahme: q = 1 − p/100",
+          steps: [`q = 1 ${up ? "+" : M} ${num(p)}/100 = <b>${num(q, 4)}</b>`],
+        };
+      },
+      function () {
+        const N0 = R(2, 20) * 1000;
+        const p = pick([3, 4, 5, 6, 8, 10]);
+        const q = 1 + p / 100;
+        const target = pick([1.5, 2]) * N0;
+        const t = Math.ceil(Math.log(target / N0) / Math.log(q));
+        return {
+          q: `Ein Kapital von ${eur(N0)} wird mit ${pct(p)} Zinseszins angelegt. Nach wie vielen vollen Jahren hat es erstmals mindestens ${eur(target)} erreicht?`,
+          fields: [{ label: "Jahre", ans: t }],
+          hint: "Probiere mit dem Taschenrechner: " + num(N0) + " · " + num(q) + "ⁿ für n = 1, 2, 3, … oder nutze den Logarithmus.",
+          steps: [
+            `${num(N0)} · ${num(q)}<sup>n</sup> ≥ ${num(target)} ⇔ ${num(q)}<sup>n</sup> ≥ ${num(target / N0)}`,
+            `n ≥ log(${num(target / N0)}) ÷ log(${num(q)}) ≈ ${num(Math.log(target / N0) / Math.log(q), 2)}`,
+            `Kontrolle: nach ${t - 1} Jahren ${eur(N0 * Math.pow(q, t - 1))}, nach ${t} Jahren ${eur(N0 * Math.pow(q, t))}`,
+            `<b>nach ${t} Jahren</b>`,
+          ],
+        };
+      },
+      function () {
+        const lin = Math.random() < 0.5;
+        const a = R(2, 9) * 100;
+        const d = R(4, 30) * 5;
+        const vals = [];
+        for (let i = 0; i < 4; i++) vals.push(lin ? a + i * d : round(a * Math.pow(1.1, i), 2));
+        return {
+          q: `Die Tabelle zeigt einen Bestand über vier Jahre:<div class="tbl"><table><tr><th>Jahr</th><td>0</td><td>1</td><td>2</td><td>3</td></tr><tr><th>Bestand</th>${vals.map((v) => `<td>${num(v)}</td>`).join("")}</tr></table></div>Welche Art von Wachstum liegt vor?`,
+          mc: { options: ["lineares Wachstum", "exponentielles Wachstum"], correct: lin ? 0 : 1 },
+          hint: "Prüfe: Sind die Differenzen gleich (linear) oder die Quotienten (exponentiell)?",
+          steps: lin
+            ? [`Differenzen: ${vals.slice(1).map((v, i) => num(v - vals[i])).join(", ")} → immer gleich`, `<b>lineares Wachstum</b>`]
+            : [`Quotienten: ${vals.slice(1).map((v, i) => num(v / vals[i], 2)).join(", ")} → immer gleich (q = 1,1)`, `<b>exponentielles Wachstum</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     10 Pythagoras & Trigonometrie
+     ===================================================================== */
+  const DEG = Math.PI / 180;
+  T({
+    id: "trigonometrie",
+    title: "Pythagoras & Trigonometrie",
+    short: "Rechtwinklige Dreiecke, sin, cos, tan",
+    formulas: [
+      ["Satz des Pythagoras", "a² + b² = c² &nbsp;(c = Hypotenuse)"],
+      ["Sinus", "sin α = Gegenkathete ÷ Hypotenuse"],
+      ["Kosinus", "cos α = Ankathete ÷ Hypotenuse"],
+      ["Tangens", "tan α = Gegenkathete ÷ Ankathete"],
+      ["Winkelsumme im Dreieck", "α + β + γ = 180°"],
+    ],
+    theory: `
+      <p>In einem rechtwinkligen Dreieck heißt die längste Seite, die dem rechten Winkel gegenüberliegt, <b>Hypotenuse</b>. Die beiden anderen Seiten sind die <b>Katheten</b>.</p>
+      ${triangle({ ank: "Ankathete", geg: "Gegenkathete", hyp: "Hypotenuse" })}
+      ${F("Pythagoras: Kathete² + Kathete² = Hypotenuse²")}
+      <div class="beispiel"><b>Beispiel:</b> Katheten 6 cm und 8 cm → c = √(36 + 64) = √100 = <b>10 cm</b></div>
+      <h3>Sinus, Kosinus, Tangens</h3>
+      <p>Welche Kathete „an“ und welche „gegenüber“ ist, hängt immer vom Winkel α ab, den du betrachtest.</p>
+      ${F("sin α = G ÷ H &nbsp;&nbsp; cos α = A ÷ H &nbsp;&nbsp; tan α = G ÷ A")}
+      <p>Merkhilfe: <b>GHAHGA</b> (Gegenkathete/Hypotenuse, Ankathete/Hypotenuse, Gegenkathete/Ankathete).</p>
+      <div class="beispiel"><b>Beispiel:</b> α = 35°, Hypotenuse 12 cm. Gegenkathete?<br>
+      sin 35° = G ÷ 12 → G = 12 · sin 35° ≈ <b>6,88 cm</b></div>
+      <p>Einen Winkel berechnest du mit der Umkehrfunktion (Taste <b>SHIFT</b> + sin/cos/tan): α = tan<sup>−1</sup>(G ÷ A). Taschenrechner auf <b>DEG</b> stellen!</p>`,
+    gens: [
+      function () {
+        const tr = pick([[3, 4, 5], [5, 12, 13], [8, 15, 17], [6, 8, 10], [7, 24, 25], [9, 12, 15]]);
+        const k = pick([1, 1, 2, 0.5, 3]);
+        const easy = Math.random() < 0.5;
+        const a = easy ? tr[0] * k : R(20, 90) / 10, b = easy ? tr[1] * k : R(20, 90) / 10;
+        const c = round(Math.sqrt(a * a + b * b), 2);
+        return {
+          q: `Ein rechtwinkliges Dreieck hat die Katheten ${num(a)} cm und ${num(b)} cm. Berechne die Länge der Hypotenuse.`,
+          fig: triangle({ ank: num(a) + " cm", geg: num(b) + " cm", hyp: "c = ?", alpha: " " }),
+          fields: [{ label: "c", ans: c, dp: 2, unit: "cm" }],
+          hint: "c = √(a² + b²)",
+          steps: [`c = √(${num(a)}² + ${num(b)}²) = √${num(a * a + b * b)} ≈ <b>${num(c)} cm</b>`],
+        };
+      },
+      function () {
+        const c = R(50, 150) / 10;
+        const a = round(c * R(30, 85) / 100, 1);
+        const b = round(Math.sqrt(c * c - a * a), 2);
+        return {
+          q: `Eine Leiter ist ${num(c)} m lang. Ihr Fuß steht ${num(a)} m von der Wand entfernt. In welcher Höhe lehnt sie an der Wand?`,
+          fig: triangle({ ank: num(a) + " m", geg: "h = ?", hyp: num(c) + " m", alpha: " " }),
+          fields: [{ label: "Höhe", ans: b, dp: 2, unit: "m" }],
+          hint: "Die Leiter ist die Hypotenuse. Kathete = √(Hypotenuse² − andere Kathete²)",
+          steps: [`h = √(${num(c)}² − ${num(a)}²) = √${num(c * c - a * a, 4)} ≈ <b>${num(b)} m</b>`],
+        };
+      },
+      function () {
+        const alpha = R(15, 70);
+        const kind = R(0, 2);
+        const s = R(40, 180) / 10;
+        let q, ans, lab, steps, fig;
+        if (kind === 0) {
+          ans = round(s * Math.sin(alpha * DEG), 2);
+          q = `Im rechtwinkligen Dreieck ist α = ${alpha}° und die Hypotenuse ${num(s)} cm lang. Berechne die Gegenkathete von α.`;
+          fig = triangle({ ank: "", geg: "? cm", hyp: num(s) + " cm", alpha: alpha + "°" });
+          steps = [`sin α = G ÷ H → G = H · sin α`, `G = ${num(s)} · sin ${alpha}° ≈ <b>${num(ans)} cm</b>`];
+          lab = "Gegenkathete";
+        } else if (kind === 1) {
+          ans = round(s * Math.cos(alpha * DEG), 2);
+          q = `Im rechtwinkligen Dreieck ist α = ${alpha}° und die Hypotenuse ${num(s)} cm lang. Berechne die Ankathete von α.`;
+          fig = triangle({ ank: "? cm", geg: "", hyp: num(s) + " cm", alpha: alpha + "°" });
+          steps = [`cos α = A ÷ H → A = H · cos α`, `A = ${num(s)} · cos ${alpha}° ≈ <b>${num(ans)} cm</b>`];
+          lab = "Ankathete";
+        } else {
+          ans = round(s * Math.tan(alpha * DEG), 2);
+          q = `Im rechtwinkligen Dreieck ist α = ${alpha}° und die Ankathete ${num(s)} cm lang. Berechne die Gegenkathete von α.`;
+          fig = triangle({ ank: num(s) + " cm", geg: "? cm", hyp: "", alpha: alpha + "°" });
+          steps = [`tan α = G ÷ A → G = A · tan α`, `G = ${num(s)} · tan ${alpha}° ≈ <b>${num(ans)} cm</b>`];
+          lab = "Gegenkathete";
+        }
+        return { q, fig, fields: [{ label: lab, ans, dp: 2, unit: "cm" }], hint: "Welche Seiten sind gegeben, welche gesucht? Wähle sin, cos oder tan.", steps };
+      },
+      function () {
+        const A = R(30, 120) / 10, G = R(20, 120) / 10;
+        const alpha = round(Math.atan(G / A) / DEG, 1);
+        return {
+          q: `Eine Rampe steigt auf einer waagrechten Länge von ${num(A)} m um ${num(G)} m an. Berechne den Steigungswinkel α.`,
+          fig: triangle({ ank: num(A) + " m", geg: num(G) + " m", hyp: "", alpha: "α = ?" }),
+          fields: [{ label: "α", ans: alpha, dp: 1, unit: "°" }],
+          hint: "Gegeben: Gegenkathete und Ankathete → Tangens.",
+          steps: [`tan α = ${num(G)} ÷ ${num(A)} = ${num(G / A, 4)}`, `α = tan<sup>−1</sup>(${num(G / A, 4)}) ≈ <b>${num(alpha, 1)}°</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     11 Flächen & Körper
+     ===================================================================== */
+  T({
+    id: "koerper",
+    title: "Flächen & Körper",
+    short: "Kreis, Zylinder, Quader, Prisma",
+    formulas: [
+      ["Kreis", "A = π · r² &nbsp;&nbsp; u = 2 · π · r"],
+      ["Rechteck / Dreieck", "A = a · b &nbsp;&nbsp; A = ½ · g · h"],
+      ["Quader", "V = a · b · c"],
+      ["Prisma", "V = G · h"],
+      ["Zylinder", "V = π · r² · h &nbsp;&nbsp; O = 2πr² + 2πr · h"],
+      ["Umrechnung", "1 dm³ = 1 Liter &nbsp;&nbsp; 1 m³ = 1.000 Liter"],
+    ],
+    theory: `
+      <p>Bei Flächen misst du in cm², m², …, bei Volumen in cm³, m³, …</p>
+      <h3>Kreis</h3>
+      ${F("A = π · r² &nbsp;&nbsp;&nbsp; u = 2 · π · r")}
+      <p>Achtung: Ist der <b>Durchmesser d</b> gegeben, gilt r = d ÷ 2.</p>
+      <h3>Prisma und Zylinder</h3>
+      <p>Für alle „geraden“ Körper gilt: <b>Volumen = Grundfläche × Höhe</b>. Beim Zylinder ist die Grundfläche ein Kreis.</p>
+      ${F("V<sub>Zylinder</sub> = π · r² · h")}
+      <div class="beispiel"><b>Beispiel:</b> Eine Dose hat d = 8 cm und h = 12 cm.<br>
+      V = π · 4² · 12 ≈ 603,19 cm³ ≈ <b>0,6 Liter</b></div>
+      <h3>Einheiten umrechnen</h3>
+      <div class="schema"><div>Länge: 1 m = 10 dm = 100 cm (Faktor 10)</div><div>Fläche: 1 m² = 100 dm² = 10.000 cm² (Faktor 100)</div><div>Volumen: 1 m³ = 1.000 dm³ (Faktor 1.000)</div><div class="sum">1 dm³ = 1 Liter</div></div>`,
+    gens: [
+      function () {
+        const useD = Math.random() < 0.5;
+        const r = R(15, 120) / 10;
+        const askA = Math.random() < 0.5;
+        const ans = round(askA ? Math.PI * r * r : 2 * Math.PI * r, 2);
+        return {
+          q: `Ein kreisrundes Beet hat ${useD ? "einen Durchmesser von " + num(2 * r) : "einen Radius von " + num(r)} m. Berechne ${askA ? "die Fläche" : "den Umfang"}.`,
+          fields: [{ label: askA ? "Fläche" : "Umfang", ans, dp: 2, unit: askA ? "m²" : "m" }],
+          hint: (useD ? "Radius = Durchmesser ÷ 2. " : "") + (askA ? "A = π · r²" : "u = 2 · π · r"),
+          steps: [
+            ...(useD ? [`r = ${num(2 * r)} ÷ 2 = ${num(r)} m`] : []),
+            askA ? `A = π · ${num(r)}² ≈ <b>${num(ans)} m²</b>` : `u = 2 · π · ${num(r)} ≈ <b>${num(ans)} m</b>`,
+          ],
+        };
+      },
+      function () {
+        const r = R(20, 80) / 10, h = R(50, 250) / 10;
+        const V = Math.PI * r * r * h;
+        const liter = Math.random() < 0.5;
+        const ans = round(liter ? V / 1000 : V, 2);
+        return {
+          q: `Ein zylinderförmiges Gefäß hat einen Radius von ${num(r)} cm und eine Höhe von ${num(h)} cm. Berechne das Volumen ${liter ? "in Litern" : "in cm³"}.`,
+          fields: [{ label: "Volumen", ans, dp: 2, unit: liter ? "l" : "cm³" }],
+          hint: "V = π · r² · h" + (liter ? ", danach 1.000 cm³ = 1 Liter" : ""),
+          steps: [`V = π · ${num(r)}² · ${num(h)} ≈ ${num(V)} cm³`, ...(liter ? [`${num(V)} cm³ ÷ 1.000 = <b>${num(ans)} l</b>`] : [`<b>${num(ans)} cm³</b>`])],
+        };
+      },
+      function () {
+        const a = R(10, 60) / 10, b = R(10, 50) / 10, c = R(5, 30) / 10;
+        const V = round(a * b * c, 3);
+        const L = round(V * 1000, 1);
+        return {
+          q: `Ein quaderförmiger Wassertank ist ${num(a)} m lang, ${num(b)} m breit und ${num(c)} m hoch. Wie viele Liter Wasser passen hinein?`,
+          fields: [{ label: "Volumen", ans: L, dp: 1, unit: "l" }],
+          hint: "V = a · b · c in m³, dann 1 m³ = 1.000 Liter.",
+          steps: [`V = ${num(a)} · ${num(b)} · ${num(c)} = ${num(V, 3)} m³`, `${num(V, 3)} m³ · 1.000 = <b>${num(L, 1)} Liter</b>`],
+        };
+      },
+      function () {
+        const g = R(3, 12), h = R(2, 10), l = R(5, 25);
+        const G = g * h / 2;
+        const V = G * l;
+        return {
+          q: `Ein Prisma hat als Grundfläche ein Dreieck mit der Grundseite ${g} cm und der Höhe ${h} cm. Das Prisma ist ${l} cm lang. Berechne das Volumen.`,
+          fields: [{ label: "Volumen", ans: V, dp: 2, unit: "cm³" }],
+          hint: "V = G · h(Körper). Die Grundfläche ist ein Dreieck: G = ½ · g · h",
+          steps: [`G = ½ · ${g} · ${h} = ${num(G)} cm²`, `V = ${num(G)} · ${l} = <b>${num(V)} cm³</b>`],
+        };
+      },
+      function () {
+        const r = R(20, 60) / 10, h = R(50, 150) / 10;
+        const O = round(2 * Math.PI * r * r + 2 * Math.PI * r * h, 2);
+        return {
+          q: `Eine Konservendose (Zylinder) hat den Radius ${num(r)} cm und die Höhe ${num(h)} cm. Wie viel Blech (Oberfläche) wird benötigt?`,
+          fields: [{ label: "Oberfläche", ans: O, dp: 2, unit: "cm²" }],
+          hint: "O = 2 · Kreisfläche + Mantel = 2πr² + 2πr · h",
+          steps: [`2 · π · ${num(r)}² ≈ ${num(2 * Math.PI * r * r)} cm²`, `2 · π · ${num(r)} · ${num(h)} ≈ ${num(2 * Math.PI * r * h)} cm²`, `O ≈ <b>${num(O)} cm²</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     12 Statistik
+     ===================================================================== */
+  T({
+    id: "statistik",
+    title: "Statistik",
+    short: "Mittelwert, Median, Spannweite, Diagramme",
+    formulas: [
+      ["Arithmetisches Mittel", "x̄ = Summe aller Werte ÷ Anzahl"],
+      ["Median (Zentralwert)", "mittlerer Wert der geordneten Liste"],
+      ["Spannweite", "größter Wert − kleinster Wert"],
+      ["Relative Häufigkeit", "h = absolute Häufigkeit ÷ Gesamtzahl"],
+      ["Kreisdiagramm", "Winkel = relative Häufigkeit · 360°"],
+    ],
+    theory: `
+      <p>Mit Kennwerten fasst du eine Datenreihe zusammen.</p>
+      <ul><li><b>Mittelwert x̄</b>: alle Werte addieren und durch die Anzahl teilen</li>
+      <li><b>Median</b>: Werte der Größe nach ordnen, der mittlere Wert. Bei gerader Anzahl: Mittelwert der beiden mittleren Werte.</li>
+      <li><b>Spannweite</b>: größter minus kleinster Wert</li>
+      <li><b>Modalwert</b>: der Wert, der am häufigsten vorkommt</li></ul>
+      <div class="beispiel"><b>Beispiel:</b> 4, 9, 2, 7, 3<br>
+      geordnet: 2, 3, <b>4</b>, 7, 9 → Median 4<br>x̄ = 25 ÷ 5 = <b>5</b> &nbsp;|&nbsp; Spannweite 9 − 2 = <b>7</b></div>
+      <p>Der Median ist unempfindlich gegen Ausreißer, der Mittelwert nicht. Ein einzelnes sehr hohes Gehalt zieht den Durchschnitt stark nach oben.</p>
+      <h3>Kreisdiagramm</h3>
+      <p>Der Anteil eines Werts am Ganzen bestimmt den Winkel: 25 % entsprechen 0,25 · 360° = 90°.</p>`,
+    gens: [
+      function () {
+        const n = R(5, 8);
+        const vals = Array.from({ length: n }, () => R(90, 900));
+        const mean = round(vals.reduce((s, v) => s + v, 0) / n, 2);
+        return {
+          q: `Ein Kiosk hat an ${n} Tagen folgende Umsätze in € erzielt: <span class="term">${vals.map((v) => num(v)).join("; ")}</span>. Berechne den durchschnittlichen Tagesumsatz.`,
+          fields: [{ label: "Mittelwert", ans: mean, dp: 2, unit: "€" }],
+          hint: "Alle Werte addieren und durch die Anzahl der Tage teilen.",
+          steps: [`Summe: ${num(vals.reduce((s, v) => s + v, 0))}`, `x̄ = ${num(vals.reduce((s, v) => s + v, 0))} ÷ ${n} = <b>${eur(mean)}</b>`],
+        };
+      },
+      function () {
+        const n = R(5, 10);
+        const vals = Array.from({ length: n }, () => R(1, 40));
+        const s = vals.slice().sort((a, b) => a - b);
+        const med = n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2;
+        return {
+          q: `Bestimme den Median der Datenreihe: <span class="term">${vals.join("; ")}</span>`,
+          fields: [{ label: "Median", ans: med, dp: 2 }],
+          hint: "Zuerst der Größe nach ordnen!" + (n % 2 ? "" : " Bei gerader Anzahl: Mittelwert der beiden mittleren Werte."),
+          steps: [`geordnet: ${s.join("; ")}`, n % 2 ? `mittlerer (${(n + 1) / 2}.) Wert: <b>${num(med)}</b>` : `(${s[n / 2 - 1]} + ${s[n / 2]}) ÷ 2 = <b>${num(med)}</b>`],
+        };
+      },
+      function () {
+        const vals = Array.from({ length: R(6, 9) }, () => R(-8, 32));
+        const sp = Math.max(...vals) - Math.min(...vals);
+        return {
+          q: `Die Tiefsttemperaturen einer Woche in °C: <span class="term">${vals.map((v) => num(v)).join("; ")}</span>. Wie groß ist die Spannweite?`,
+          fields: [{ label: "Spannweite", ans: sp, unit: "°C" }],
+          hint: "Größter Wert minus kleinster Wert.",
+          steps: [`${num(Math.max(...vals))} − ${par(Math.min(...vals))} = <b>${num(sp)} °C</b>`],
+        };
+      },
+      function () {
+        const cats = shuffle(["Bus", "Fahrrad", "Auto", "zu Fuß", "Bahn"]).slice(0, 4);
+        const total = pick([120, 180, 240, 360, 480, 600]);
+        let counts;
+        do {
+          counts = cats.map(() => R(1, 12) * (total / 60));
+        } while (counts.reduce((s, v) => s + v, 0) >= total || total - counts.slice(0, 3).reduce((s, v) => s + v, 0) <= 0);
+        counts[3] = total - counts.slice(0, 3).reduce((s, v) => s + v, 0);
+        const i = R(0, 3);
+        const ang = round(counts[i] / total * 360, 1);
+        return {
+          q: `${total} Schüler wurden gefragt, wie sie zur Schule kommen:<div class="tbl"><table><tr>${cats.map((c) => `<th>${c}</th>`).join("")}</tr><tr>${counts.map((c) => `<td>${c}</td>`).join("")}</tr></table></div>Wie groß ist der Mittelpunktswinkel für „${cats[i]}“ in einem Kreisdiagramm?`,
+          fields: [{ label: "Winkel", ans: ang, dp: 1, unit: "°" }],
+          hint: "Winkel = Anteil · 360°",
+          steps: [`Anteil: ${counts[i]} ÷ ${total} = ${num(counts[i] / total, 4)}`, `${num(counts[i] / total, 4)} · 360° = <b>${num(ang, 1)}°</b>`],
+        };
+      },
+    ],
+  });
+
+  /* =====================================================================
+     13 Wahrscheinlichkeit
+     ===================================================================== */
+  T({
+    id: "wahrscheinlichkeit",
+    title: "Wahrscheinlichkeit",
+    short: "Laplace, Baumdiagramm, Gegenereignis",
+    formulas: [
+      ["Laplace-Wahrscheinlichkeit", "P(E) = günstige Ergebnisse ÷ mögliche Ergebnisse"],
+      ["Pfadregel (Produktregel)", "Wahrscheinlichkeiten entlang eines Pfades multiplizieren"],
+      ["Summenregel", "Wahrscheinlichkeiten mehrerer Pfade addieren"],
+      ["Gegenereignis", "P(Ē) = 1 − P(E)"],
+    ],
+    theory: `
+      <p>Sind alle Ergebnisse gleich wahrscheinlich (Würfel, Münze, Urne), gilt die <b>Laplace-Regel</b>:</p>
+      ${F("P(E) = Anzahl günstiger Ergebnisse ÷ Anzahl möglicher Ergebnisse")}
+      <p>Eine Wahrscheinlichkeit liegt immer zwischen 0 und 1 (0 % bis 100 %).</p>
+      <h3>Mehrstufige Zufallsexperimente</h3>
+      <p>Zeichne ein <b>Baumdiagramm</b>. Entlang eines Pfades wird <b>multipliziert</b> (Pfadregel), verschiedene Pfade werden <b>addiert</b> (Summenregel).</p>
+      <div class="beispiel"><b>Beispiel ohne Zurücklegen:</b> In einer Urne sind 3 rote und 2 blaue Kugeln. Es werden 2 Kugeln gezogen.<br>
+      P(rot, rot) = 3/5 · 2/4 = 6/20 = <b>30 %</b></div>
+      <p><b>Mit Zurücklegen</b> bleiben die Wahrscheinlichkeiten auf jeder Stufe gleich, <b>ohne Zurücklegen</b> ändern sie sich.</p>
+      <h3>Gegenereignis</h3>
+      <p>Bei „mindestens einmal“ ist das Gegenereignis („keinmal“) oft leichter: P(mindestens eine 6 bei 3 Würfen) = 1 − (5/6)³ ≈ 42,13 %.</p>`,
+    gens: [
+      function () {
+        const r = R(2, 9), b = R(2, 9), g = R(1, 6);
+        const colors = [["rote", r], ["blaue", b], ["grüne", g]];
+        const i = R(0, 2);
+        const n = r + b + g;
+        const P = round(colors[i][1] / n * 100, 2);
+        return {
+          q: `In einer Urne liegen ${r} rote, ${b} blaue und ${g} grüne Kugeln. Eine Kugel wird zufällig gezogen. Mit welcher Wahrscheinlichkeit ist sie ${colors[i][0].replace(/e$/, "")}? (Angabe in %, auf 2 Nachkommastellen.)`,
+          fields: [{ label: "P", ans: P, dp: 2, unit: "%" }],
+          hint: "Günstige Ergebnisse ÷ alle Kugeln",
+          steps: [`Kugeln gesamt: ${n}`, `P = ${colors[i][1]}/${n} ≈ <b>${pct(P)}</b>`],
+        };
+      },
+      function () {
+        const r = R(3, 8), b = R(2, 7);
+        const n = r + b;
+        const P = round(r / n * (r - 1) / (n - 1) * 100, 2);
+        return {
+          q: `In einer Lostrommel sind ${r} Gewinne und ${b} Nieten. Du ziehst nacheinander zwei Lose <b>ohne Zurücklegen</b>. Mit welcher Wahrscheinlichkeit sind beide Lose Gewinne? (in %)`,
+          fields: [{ label: "P", ans: P, dp: 2, unit: "%" }],
+          hint: "Pfadregel: Beim zweiten Zug ist ein Gewinn weniger und ein Los weniger in der Trommel.",
+          steps: [`P = ${r}/${n} · ${r - 1}/${n - 1} = ${r * (r - 1)}/${n * (n - 1)} ≈ <b>${pct(P)}</b>`],
+        };
+      },
+      function () {
+        const k = R(2, 4);
+        const P = round((1 - Math.pow(5 / 6, k)) * 100, 2);
+        return {
+          q: `Ein Würfel wird ${k}-mal geworfen. Wie groß ist die Wahrscheinlichkeit, mindestens eine Sechs zu werfen? (in %)`,
+          fields: [{ label: "P", ans: P, dp: 2, unit: "%" }],
+          hint: "Gegenereignis: keine einzige Sechs. P(keine 6) = (5/6)^" + k,
+          steps: [`P(keine 6) = (5/6)<sup>${k}</sup> ≈ ${num(Math.pow(5 / 6, k), 4)}`, `P(mind. eine 6) = 1 − ${num(Math.pow(5 / 6, k), 4)} ≈ <b>${pct(P)}</b>`],
+        };
+      },
+      function () {
+        const p = pick([2, 3, 4, 5, 8, 10]);
+        const n = 2;
+        const q = 1 - p / 100;
+        const exact1 = round(2 * (p / 100) * q * 100, 2);
+        return {
+          q: `Eine Maschine produziert ${pct(p)} fehlerhafte Teile. Zwei Teile werden zufällig entnommen. Mit welcher Wahrscheinlichkeit ist <b>genau eines</b> fehlerhaft? (in %)`,
+          fields: [{ label: "P", ans: exact1, dp: 2, unit: "%" }],
+          hint: "Zwei Pfade: (fehlerhaft, ok) und (ok, fehlerhaft). Pfade addieren.",
+          steps: [
+            `P(f, ok) = ${num(p / 100)} · ${num(q)} = ${num(p / 100 * q, 4)}`,
+            `P(ok, f) = ${num(q)} · ${num(p / 100)} = ${num(p / 100 * q, 4)}`,
+            `P = ${n} · ${num(p / 100 * q, 4)} = <b>${pct(exact1)}</b>`,
+          ],
+        };
+      },
+      function () {
+        const faces = pick([
+          ["eine gerade Zahl", 3],
+          ["eine Zahl größer als 4", 2],
+          ["eine Primzahl", 3],
+          ["eine Zahl kleiner als 3", 2],
+          ["keine Sechs", 5],
+        ]);
+        const P = round(faces[1] / 6 * 100, 2);
+        return {
+          q: `Ein fairer Würfel wird einmal geworfen. Wie groß ist die Wahrscheinlichkeit für „${faces[0]}“? (in %)`,
+          fields: [{ label: "P", ans: P, dp: 2, unit: "%" }],
+          hint: "Zähle die günstigen Augenzahlen von 1 bis 6.",
+          steps: [`${faces[1]} günstige von 6 möglichen Ergebnissen`, `P = ${faces[1]}/6 ≈ <b>${pct(P)}</b>`],
+        };
+      },
+    ],
+  });
+
+  LernApp.register({
+    id: "mathe",
+    name: "Mathematik",
+    tagline: "13 Themen · unbegrenzt neue Aufgaben",
+    topics,
+  });
+})();
+
+</script>
+<script>
+/* Oberfläche der Lern-App: Navigation, Üben, Prüfungssimulation, Fortschritt. */
+(function () {
+  "use strict";
+  const { num, parseNumber, shuffle, pick } = LernApp.u;
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+
+  /* Fächer, die noch folgen – erscheinen auf der Startseite als „in Vorbereitung“. */
+  const COMING = [
+    { name: "Deutsch", tagline: "Erörterung, Textanalyse, Rechtschreibung" },
+    { name: "Englisch", tagline: "Reading, Writing, Business English" },
+    { name: "BSK", tagline: "Betriebswirtschaftliche Steuerung und Kontrolle" },
+  ];
+
+  /* ================= Speicher ================= */
+  const KEY = "lernapp.v1";
+  let store = { topics: {}, days: {}, examDate: "", exams: [] };
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) store = Object.assign(store, JSON.parse(raw));
+  } catch (e) { /* ohne Speicher weiterarbeiten */ }
+  const save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignorieren */ }
+  };
+  const today = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  };
+  function record(sid, tid, ok) {
+    const k = sid + "/" + tid;
+    const t = (store.topics[k] = store.topics[k] || { a: 0, c: 0, last: [] });
+    t.a++;
+    if (ok) t.c++;
+    t.last = t.last.concat(ok ? 1 : 0).slice(-10);
+    store.days[today()] = (store.days[today()] || 0) + 1;
+    save();
+  }
+  function mastery(sid, tid) {
+    const t = store.topics[sid + "/" + tid];
+    if (!t || !t.last.length) return null;
+    return t.last.reduce((s, x) => s + x, 0) / t.last.length;
+  }
+  function streak() {
+    let n = 0;
+    const d = new Date();
+    const key = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, "0")}-${String(x.getDate()).padStart(2, "0")}`;
+    if (!store.days[key(d)]) d.setDate(d.getDate() - 1);
+    while (store.days[key(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  const level = (m) =>
+    m == null ? ["neu", ""] : m < 0.5 ? ["üben", "bad"] : m < 0.8 ? ["fast", "warn"] : ["sicher", "good"];
+
+  /* ================= Navigation ================= */
+  const view = $("#view");
+  const crumbs = $("#crumbs");
+  const subjectById = (id) => LernApp.subjects.find((s) => s.id === id);
+  const go = (hash) => {
+    if (location.hash === "#" + hash) render();
+    else location.hash = hash;
+  };
+  window.addEventListener("hashchange", render);
+  $("#home-btn").addEventListener("click", () => go("start"));
+
+  let exam = null; // laufende Prüfung
+
+  function render() {
+    const parts = (location.hash.slice(1) || "start").split(".");
+    const s = subjectById(parts[0]);
+    window.scrollTo(0, 0);
+    updateStreak();
+    if (!s) return renderHome();
+    const topic = s.topics.find((t) => t.id === parts[1]);
+    if (topic) return renderTopic(s, topic, parts[2] === "ueben" ? "ueben" : "lernen");
+    if (parts[1] === "pruefung") return renderExam(s);
+    if (parts[1] === "formeln") return renderFormulas(s);
+    if (parts[1] === "schwaechen") return renderWeak(s);
+    return renderSubject(s);
+  }
+  function setCrumbs(items) {
+    crumbs.textContent = items.join(" › ");
+  }
+  function updateStreak() {
+    const n = streak();
+    $("#streak").textContent = n ? `${n} ${n === 1 ? "Tag" : "Tage"} in Folge` : "Heute starten";
+  }
+
+  /* ================= Startseite ================= */
+  function renderHome() {
+    setCrumbs([]);
+    const all = Object.values(store.topics);
+    const a = all.reduce((s, t) => s + t.a, 0);
+    const c = all.reduce((s, t) => s + t.c, 0);
+    const heute = store.days[today()] || 0;
+    const days = store.examDate ? Math.ceil((new Date(store.examDate + "T08:00") - new Date()) / 864e5) : null;
+
+    view.innerHTML = `
+      <section class="hero">
+        <span class="eyebrow">Abschlussprüfung · Wirtschaftsschule Bayern</span>
+        <h1>Jeden Tag ein paar Aufgaben – <span class="hl">dann sitzt es in der Prüfung.</span></h1>
+        <p>Wähle ein Fach. Zu jedem Thema gibt es eine kurze Erklärung, unbegrenzt neue Übungsaufgaben mit Lösungsweg und eine Prüfungssimulation mit Note.</p>
+      </section>
+
+      <section class="stats">
+        <div class="sheet stat"><b>${heute}</b><span>heute gelöst</span></div>
+        <div class="sheet stat"><b>${streak()}</b><span>Tage in Folge</span></div>
+        <div class="sheet stat"><b>${a ? Math.round((c / a) * 100) + " %" : "–"}</b><span>richtig (gesamt)</span></div>
+      </section>
+
+      <section class="sheet countdown">
+        <div class="stack" style="gap:2px">
+          <span class="eyebrow">Countdown</span>
+          ${days == null ? `<span>Trag den Termin deiner Matheprüfung ein.</span>`
+            : days > 0 ? `<span><span class="big">${days}</span> Tage bis zur Prüfung</span>`
+            : days === 0 ? `<span class="big">Heute ist Prüfung – viel Erfolg!</span>` : `<span>Die Prüfung ist vorbei. Neuen Termin eintragen?</span>`}
+        </div>
+        <label class="row" style="gap:8px;margin-left:auto">
+          <span class="muted">Prüfungstag</span>
+          <input type="date" id="exam-date" value="${esc(store.examDate || "")}">
+        </label>
+      </section>
+
+      <section class="stack">
+        <h2>Fächer</h2>
+        <div class="subjects">
+          ${LernApp.subjects.map((s) => {
+            const ms = s.topics.map((t) => mastery(s.id, t.id)).filter((m) => m != null);
+            const sure = s.topics.filter((t) => (mastery(s.id, t.id) || 0) >= 0.8).length;
+            return `<button class="sheet subject" data-go="${s.id}">
+              <span class="pill good">verfügbar</span>
+              <span class="name">${esc(s.name)}</span>
+              <span class="tag">${esc(s.tagline)}</span>
+              <div class="bar good"><i style="width:${(sure / s.topics.length) * 100}%"></i></div>
+              <span class="tag">${sure} von ${s.topics.length} Themen sicher${ms.length ? "" : " · noch nicht begonnen"}</span>
+            </button>`;
+          }).join("")}
+          ${COMING.map((s) => `<button class="sheet subject" disabled>
+              <span class="pill">in Vorbereitung</span>
+              <span class="name">${esc(s.name)}</span>
+              <span class="tag">${esc(s.tagline)}</span>
+            </button>`).join("")}
+        </div>
+      </section>
+      <p class="note">Dein Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert.</p>`;
+
+    view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+    $("#exam-date").addEventListener("change", (e) => {
+      store.examDate = e.target.value;
+      save();
+      renderHome();
+    });
+  }
+
+  /* ================= Fach ================= */
+  function renderSubject(s) {
+    setCrumbs([s.name]);
+    const last = store.exams.filter((e) => e.sid === s.id).slice(-1)[0];
+    view.innerHTML = `
+      <section class="hero">
+        <span class="eyebrow">Fach</span>
+        <h1>${esc(s.name)}</h1>
+      </section>
+      <section class="actions">
+        <button class="sheet action main" data-go="${s.id}.pruefung"><strong>Prüfung simulieren</strong><span>Gemischte Aufgaben auf Zeit, mit Note${last ? ` · zuletzt ${last.grade} (${last.pct} %)` : ""}</span></button>
+        <button class="sheet action" data-go="${s.id}.schwaechen"><strong>Schwächen trainieren</strong><span>Aufgaben aus deinen unsichersten Themen</span></button>
+        <button class="sheet action" data-go="${s.id}.formeln"><strong>Formelsammlung</strong><span>Alle Formeln auf einen Blick</span></button>
+      </section>
+      <section class="stack">
+        <h2>Themen</h2>
+        <div class="sheet topics">
+          ${s.topics.map((t, i) => {
+            const m = mastery(s.id, t.id);
+            const [lab, cls] = level(m);
+            return `<button class="topic" data-go="${s.id}.${t.id}">
+              <span class="nr">${String(i + 1).padStart(2, "0")}</span>
+              <span><span class="t">${esc(t.title)}</span><br><span class="s">${esc(t.short)}</span></span>
+              <span class="m"><span>${lab}${m != null ? " · " + Math.round(m * 100) + " %" : ""}</span><div class="bar ${cls}"><i style="width:${(m || 0) * 100}%"></i></div></span>
+            </button>`;
+          }).join("")}
+        </div>
+        <p class="note">Die Themen orientieren sich an den typischen Prüfungsinhalten der Wirtschaftsschule in Bayern. Gleiche sie mit der Themenliste deiner Lehrkraft ab.</p>
+      </section>`;
+    view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+  }
+
+  /* ================= Thema ================= */
+  function renderTopic(s, t, tab) {
+    setCrumbs([s.name, t.title]);
+    const i = s.topics.indexOf(t);
+    view.innerHTML = `
+      <section class="hero">
+        <span class="eyebrow">Thema ${i + 1} von ${s.topics.length}</span>
+        <h1>${esc(t.title)}</h1>
+      </section>
+      <div class="tabs" role="tablist">
+        <button class="tab" role="tab" aria-selected="${tab === "lernen"}" data-go="${s.id}.${t.id}">Lernen</button>
+        <button class="tab" role="tab" aria-selected="${tab === "ueben"}" data-go="${s.id}.${t.id}.ueben">Üben</button>
+      </div>
+      <div id="tab-body"></div>`;
+    view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+    const body = $("#tab-body");
+    if (tab === "lernen") {
+      body.innerHTML = `<article class="sheet theory">${t.theory}
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="to-practice">Jetzt üben</button></div></article>`;
+      $("#to-practice").addEventListener("click", () => go(`${s.id}.${t.id}.ueben`));
+    } else {
+      trainer(body, s, () => ({ topic: t, task: pick(t.gens)() }), false);
+    }
+  }
+
+  /* ================= Schwächen ================= */
+  function renderWeak(s) {
+    setCrumbs([s.name, "Schwächen trainieren"]);
+    // Gewichtung: unsichere und neue Themen häufiger
+    const weights = s.topics.map((t) => {
+      const m = mastery(s.id, t.id);
+      return m == null ? 2 : Math.max(0.3, 3 * (1 - m));
+    });
+    const sum = weights.reduce((a, b) => a + b, 0);
+    const choose = () => {
+      let r = Math.random() * sum;
+      for (let i = 0; i < weights.length; i++) if ((r -= weights[i]) <= 0) return s.topics[i];
+      return s.topics[s.topics.length - 1];
+    };
+    view.innerHTML = `
+      <section class="hero">
+        <span class="eyebrow">Gemischtes Training</span>
+        <h1>Schwächen trainieren</h1>
+        <p>Themen, in denen du unsicher bist oder die du noch nicht geübt hast, kommen häufiger dran.</p>
+      </section><div id="tab-body"></div>`;
+    trainer($("#tab-body"), s, () => {
+      const t = choose();
+      return { topic: t, task: pick(t.gens)() };
+    }, true);
+  }
+
+  /* ================= Aufgaben-Trainer ================= */
+  function trainer(root, s, next, showTopic) {
+    const hist = [];
+    let cur, checked;
+
+    function show() {
+      cur = next();
+      checked = false;
+      const { topic, task } = cur;
+      root.innerHTML = `
+        <article class="sheet task">
+          <div class="task-head">
+            ${showTopic ? `<span class="pill">${esc(topic.title)}</span>` : `<span class="eyebrow">Aufgabe ${hist.length + 1}</span>`}
+            <div class="session"><div class="dots">${hist.slice(-12).map((h) => `<i class="${h ? "ok" : "no"}"></i>`).join("")}<i class="cur"></i></div>
+            ${hist.length ? `<span>${hist.filter(Boolean).length}/${hist.length}</span>` : ""}</div>
+          </div>
+          <div class="task-q">${task.q}</div>
+          ${task.fig || ""}
+          ${answerHtml(task, "a")}
+          <div id="out" class="stack"></div>
+          <div class="row" id="ctrl">
+            <button class="btn primary" id="check">Prüfen</button>
+            <button class="btn" id="hint-btn">Tipp</button>
+            <button class="btn ghost" id="give-up">Lösung zeigen</button>
+            <span class="keys"><kbd>Enter</kbd> prüfen / weiter</span>
+          </div>
+        </article>`;
+      bindMc(root);
+      const first = root.querySelector("input");
+      if (first && window.matchMedia("(hover: hover)").matches) first.focus();
+      $("#check", root).addEventListener("click", check);
+      $("#give-up", root).addEventListener("click", () => check(true));
+      $("#hint-btn", root).addEventListener("click", (e) => {
+        e.target.disabled = true;
+        $("#out", root).insertAdjacentHTML("afterbegin", `<div class="hint"><b>Tipp:</b> ${task.hint}</div>`);
+      });
+    }
+
+    function check(giveUp) {
+      if (checked) return;
+      const res = evaluate(cur.task, root, "a", giveUp === true);
+      if (res === null) {
+        $("#out", root).querySelector(".feedback")?.remove();
+        $("#out", root).insertAdjacentHTML("beforeend", `<div class="feedback no">Bitte gib zuerst eine Antwort ein (Zahlen mit Komma oder Punkt).</div>`);
+        return;
+      }
+      checked = true;
+      hist.push(res);
+      record(s.id, cur.topic.id, res);
+      updateStreak();
+      const out = $("#out", root);
+      const hint = out.querySelector(".hint")?.outerHTML || "";
+      out.innerHTML = `${hint}
+        <div class="feedback ${res ? "ok" : "no"}">${res ? pick(["Richtig!", "Stark, richtig!", "Genau so!", "Passt!"]) : giveUp === true ? "Hier ist der Lösungsweg:" : "Leider nicht richtig. Schau dir den Lösungsweg an."}</div>
+        <ol class="steps">${cur.task.steps.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+      $("#ctrl", root).innerHTML = `<button class="btn primary" id="next">Nächste Aufgabe</button><span class="keys"><kbd>Enter</kbd> weiter</span>`;
+      $("#next", root).addEventListener("click", show);
+      $("#next", root).focus();
+    }
+
+    root.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.target.tagName === "BUTTON") return;
+      e.preventDefault();
+      checked ? show() : check();
+    });
+    show();
+  }
+
+  /* ---------- Antwortfelder ---------- */
+  function answerHtml(task, prefix, saved) {
+    if (task.mc) {
+      return `<div class="mc" data-mc>${task.mc.options.map((o, i) =>
+        `<button type="button" data-i="${i}" class="${saved && saved.mc === i ? "sel" : ""}">${o}</button>`).join("")}</div>`;
+    }
+    return `<div class="fields">${task.fields.map((f, i) => `
+      <div class="field" data-f="${i}">
+        <label for="${prefix}${i}">${f.label}</label>
+        <div class="inp"><input id="${prefix}${i}" inputmode="decimal" autocomplete="off" spellcheck="false" value="${saved ? esc(saved.vals[i] || "") : ""}">${f.unit ? `<span class="unit">${f.unit}</span>` : ""}</div>
+      </div>`).join("")}</div>`;
+  }
+  function bindMc(root, onPick) {
+    const box = root.querySelector("[data-mc]");
+    if (!box) return;
+    box.querySelectorAll("button").forEach((b) =>
+      b.addEventListener("click", () => {
+        if (b.disabled) return;
+        box.querySelectorAll("button").forEach((x) => x.classList.remove("sel"));
+        b.classList.add("sel");
+        onPick && onPick(+b.dataset.i);
+      })
+    );
+  }
+  const tolFor = (f) => (f.dp == null ? 1e-6 : Math.pow(10, -f.dp) * 1.0001);
+  const fmtAns = (f) => num(f.ans, f.dp == null ? 4 : f.dp) + (f.unit ? " " + f.unit : "");
+
+  // Liest die Eingaben, markiert richtig/falsch. Rückgabe: true/false, null = nichts eingegeben
+  function readAnswer(task, root) {
+    if (task.mc) {
+      const sel = root.querySelector("[data-mc] .sel");
+      return { mc: sel ? +sel.dataset.i : null };
+    }
+    return { vals: task.fields.map((f, i) => root.querySelector(`[data-f="${i}"] input`).value) };
+  }
+  function grade(task, ans) {
+    if (task.mc) return { ok: ans.mc === task.mc.correct, per: [] };
+    const vals = ans.vals.map(parseNumber);
+    let per;
+    if (task.unordered) {
+      const want = task.fields.map((f) => f.ans).sort((a, b) => a - b);
+      const got = vals.slice().sort((a, b) => a - b);
+      const allOk = want.every((w, i) => Math.abs(got[i] - w) <= tolFor(task.fields[i]));
+      per = vals.map((v) => allOk || task.fields.some((f) => Math.abs(v - f.ans) <= tolFor(f)));
+    } else {
+      per = task.fields.map((f, i) => Math.abs(vals[i] - f.ans) <= tolFor(f));
+    }
+    return { ok: per.every(Boolean), per };
+  }
+  function evaluate(task, root, prefix, giveUp) {
+    const ans = readAnswer(task, root);
+    const empty = task.mc ? ans.mc == null : ans.vals.some((v) => isNaN(parseNumber(v)));
+    if (empty && !giveUp) return null;
+    const g = grade(task, ans);
+    showMarks(task, root, ans, g, giveUp);
+    return giveUp ? false : g.ok;
+  }
+  function showMarks(task, root, ans, g, giveUp) {
+    if (task.mc) {
+      root.querySelectorAll("[data-mc] button").forEach((b) => {
+        const i = +b.dataset.i;
+        b.disabled = true;
+        if (i === task.mc.correct) b.classList.add("ok");
+        else if (i === ans.mc) b.classList.add("no");
+      });
+      return;
+    }
+    task.fields.forEach((f, i) => {
+      const el = root.querySelector(`[data-f="${i}"]`);
+      el.querySelector("input").readOnly = true;
+      const ok = !giveUp && g.per[i];
+      el.classList.add(ok ? "ok" : "no");
+      if (!ok) el.insertAdjacentHTML("beforeend", `<span class="sol">richtig: ${fmtAns(f)}</span>`);
+    });
+  }
+
+  /* ================= Prüfungssimulation ================= */
+  const noteFor = (p) => (p >= 92 ? 1 : p >= 81 ? 2 : p >= 67 ? 3 : p >= 50 ? 4 : p >= 30 ? 5 : 6);
+
+  function renderExam(s) {
+    setCrumbs([s.name, "Prüfung simulieren"]);
+    if (exam && exam.sid === s.id && !exam.done) return examQuestion(s);
+    if (exam && exam.sid === s.id && exam.done) return examResult(s);
+    const sel = new Set(s.topics.map((t) => t.id));
+    let count = 12;
+    view.innerHTML = `
+      <section class="hero">
+        <span class="eyebrow">Prüfungssimulation</span>
+        <h1>Probeprüfung ${esc(s.name)}</h1>
+        <p>Du bekommst gemischte Aufgaben ohne Rückmeldung zwischendurch. Am Ende siehst du deine Note und alle Lösungswege. Leg Taschenrechner, Stift und Papier bereit.</p>
+      </section>
+      <section class="sheet stack">
+        <span class="eyebrow">Anzahl Aufgaben</span>
+        <div class="chips" id="count">${[8, 12, 20].map((n) => `<button class="chip" aria-pressed="${n === count}" data-n="${n}">${n} Aufgaben · ca. ${n * 4} Min.</button>`).join("")}</div>
+        <span class="eyebrow" style="margin-top:8px">Themen</span>
+        <div class="chips" id="tsel">${s.topics.map((t) => `<button class="chip" aria-pressed="true" data-t="${t.id}">${esc(t.title)}</button>`).join("")}</div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="start">Prüfung starten</button></div>
+      </section>
+      ${store.exams.filter((e) => e.sid === s.id).length ? `
+      <section class="sheet stack">
+        <span class="eyebrow">Bisherige Probeprüfungen</span>
+        <div class="tbl"><table><tr><th>Datum</th><th>Aufgaben</th><th>Ergebnis</th><th>Note</th></tr>
+        ${store.exams.filter((e) => e.sid === s.id).slice(-8).reverse().map((e) => `<tr><td>${esc(e.date)}</td><td>${e.n}</td><td>${e.pct} %</td><td>${e.grade}</td></tr>`).join("")}
+        </table></div>
+      </section>` : ""}`;
+    view.querySelectorAll("#count .chip").forEach((b) =>
+      b.addEventListener("click", () => {
+        count = +b.dataset.n;
+        view.querySelectorAll("#count .chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      })
+    );
+    view.querySelectorAll("#tsel .chip").forEach((b) =>
+      b.addEventListener("click", () => {
+        const on = b.getAttribute("aria-pressed") !== "true";
+        if (!on && sel.size === 1) return;
+        on ? sel.add(b.dataset.t) : sel.delete(b.dataset.t);
+        b.setAttribute("aria-pressed", on);
+      })
+    );
+    $("#start").addEventListener("click", () => {
+      const ts = s.topics.filter((t) => sel.has(t.id));
+      // Themen möglichst gleichmäßig verteilen
+      let pool = [];
+      while (pool.length < count) pool = pool.concat(shuffle(ts));
+      const items = pool.slice(0, count).map((t) => ({ topic: t, task: pick(t.gens)(), ans: null }));
+      exam = { sid: s.id, items, i: 0, start: Date.now(), done: false };
+      examQuestion(s);
+    });
+  }
+
+  let timer = null;
+  function examQuestion(s) {
+    clearInterval(timer);
+    const it = exam.items[exam.i];
+    const n = exam.items.length;
+    view.innerHTML = `
+      <article class="sheet task" id="exam-task">
+        <div class="task-head">
+          <span class="eyebrow">Aufgabe ${exam.i + 1} von ${n}</span>
+          <div class="session"><div class="dots">${exam.items.map((x, k) => `<i class="${k === exam.i ? "cur" : answered(x) ? "ok" : ""}"></i>`).join("")}</div><span id="clock"></span></div>
+        </div>
+        <div class="task-q">${it.task.q}</div>
+        ${it.task.fig || ""}
+        ${answerHtml(it.task, "e", it.ans)}
+        <div class="row">
+          <button class="btn" id="prev" ${exam.i === 0 ? "disabled" : ""}>Zurück</button>
+          ${exam.i < n - 1 ? `<button class="btn primary" id="nextq">Weiter</button>` : ""}
+          <span style="flex:1"></span>
+          <span class="confirm" id="submit-box"><button class="btn ${exam.i === n - 1 ? "primary" : ""}" id="submit">Abgeben</button></span>
+        </div>
+      </article>
+      <p class="note">Leere Felder zählen als falsch. Du kannst mit „Zurück“ Antworten ändern, bis du abgibst.</p>`;
+    const root = $("#exam-task");
+    bindMc(root);
+    const store_ = () => (it.ans = readAnswer(it.task, root));
+    const move = (d) => { store_(); exam.i += d; examQuestion(s); };
+    $("#prev").addEventListener("click", () => move(-1));
+    $("#nextq")?.addEventListener("click", () => move(1));
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && e.target.tagName === "INPUT" && exam.i < n - 1) { e.preventDefault(); move(1); }
+    });
+    $("#submit").addEventListener("click", () => {
+      store_();
+      const open = exam.items.filter((x) => !answered(x)).length;
+      $("#submit-box").innerHTML = `<span class="muted">${open ? `${open} ${open === 1 ? "Aufgabe ist" : "Aufgaben sind"} noch offen. ` : ""}Wirklich abgeben?</span>
+        <button class="btn" id="no">Nein</button><button class="btn primary" id="yes">Ja, abgeben</button>`;
+      $("#no").addEventListener("click", () => examQuestion(s));
+      $("#yes").addEventListener("click", () => finishExam(s));
+    });
+    const tick = () => {
+      const sec = Math.floor((Date.now() - exam.start) / 1000);
+      const c = $("#clock");
+      if (c) c.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+    };
+    tick();
+    timer = setInterval(tick, 1000);
+    const first = root.querySelector("input");
+    if (first && window.matchMedia("(hover: hover)").matches) first.focus();
+  }
+  const answered = (x) => !!x.ans && (x.task.mc ? x.ans.mc != null : x.ans.vals.some((v) => String(v).trim() !== ""));
+
+  function finishExam(s) {
+    clearInterval(timer);
+    exam.done = true;
+    exam.secs = Math.floor((Date.now() - exam.start) / 1000);
+    let pts = 0;
+    for (const it of exam.items) {
+      const ans = it.ans || (it.task.mc ? { mc: null } : { vals: it.task.fields.map(() => "") });
+      it.ans = ans;
+      it.res = grade(it.task, ans);
+      if (it.res.ok) pts++;
+      record(s.id, it.topic.id, it.res.ok);
+    }
+    exam.pts = pts;
+    exam.pct = Math.round((pts / exam.items.length) * 100);
+    exam.grade = noteFor(exam.pct);
+    store.exams.push({ sid: s.id, date: new Date().toLocaleDateString("de-DE"), n: exam.items.length, pct: exam.pct, grade: exam.grade });
+    save();
+    examResult(s);
+  }
+
+  function examResult(s) {
+    const e = exam;
+    const byTopic = {};
+    e.items.forEach((it) => {
+      const b = (byTopic[it.topic.title] = byTopic[it.topic.title] || [0, 0]);
+      b[1]++;
+      if (it.res.ok) b[0]++;
+    });
+    const weak = Object.entries(byTopic).filter(([, [c, n]]) => c < n).map(([t]) => t);
+    view.innerHTML = `
+      <section class="sheet result-grade">
+        <div class="grade" aria-label="Note ${e.grade}">${e.grade}</div>
+        <div class="stack" style="gap:4px;flex:1;min-width:240px">
+          <span class="eyebrow">Ergebnis der Probeprüfung</span>
+          <h1>${e.pts} von ${e.items.length} richtig · ${e.pct} %</h1>
+          <span class="muted">Bearbeitungszeit ${Math.floor(e.secs / 60)} Min. ${e.secs % 60} Sek. · Note als Richtwert (≥ 92 % → 1, ≥ 81 % → 2, ≥ 67 % → 3, ≥ 50 % → 4, ≥ 30 % → 5)</span>
+        </div>
+      </section>
+      ${weak.length ? `<section class="sheet stack"><span class="eyebrow">Das solltest du wiederholen</span>
+        <div class="chips">${weak.map((t) => {
+          const topic = s.topics.find((x) => x.title === t);
+          return `<button class="chip" data-go="${s.id}.${topic.id}">${esc(t)}</button>`;
+        }).join("")}</div></section>` : ""}
+      <section class="stack">
+        <h2>Alle Aufgaben mit Lösung</h2>
+        <div class="review">
+          ${e.items.map((it, k) => `
+            <details ${it.res.ok ? "" : "open"}>
+              <summary><span class="pill ${it.res.ok ? "good" : "bad"}">${it.res.ok ? "richtig" : "falsch"}</span> Aufgabe ${k + 1} · ${esc(it.topic.title)}</summary>
+              <div class="body" data-k="${k}">
+                <div class="task-q">${it.task.q}</div>
+                ${it.task.fig || ""}
+                ${answerHtml(it.task, "r" + k + "_", it.ans)}
+                <ol class="steps">${it.task.steps.map((x) => `<li>${x}</li>`).join("")}</ol>
+              </div>
+            </details>`).join("")}
+        </div>
+      </section>
+      <div class="row"><button class="btn primary" id="again">Neue Probeprüfung</button><button class="btn" data-go="${s.id}">Zur Themenübersicht</button></div>`;
+    e.items.forEach((it, k) => {
+      const root = view.querySelector(`[data-k="${k}"]`);
+      showMarks(it.task, root, it.ans, it.res, false);
+    });
+    view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
+    $("#again").addEventListener("click", () => { exam = null; renderExam(s); });
+  }
+
+  /* ================= Formelsammlung ================= */
+  function renderFormulas(s) {
+    setCrumbs([s.name, "Formelsammlung"]);
+    view.innerHTML = `
+      <section class="hero"><span class="eyebrow">Nachschlagen</span><h1>Formelsammlung ${esc(s.name)}</h1></section>
+      <div class="sheet formulas">
+        ${s.topics.map((t) => `<section>
+          <h3 style="margin:0"><a href="#${s.id}.${t.id}">${esc(t.title)}</a></h3>
+          ${t.formulas.map(([a, b]) => `<div class="fl"><span>${a}</span><code>${b}</code></div>`).join("")}
+        </section>`).join("")}
+      </div>`;
+  }
+
+  render();
+})();
+
+</script>
+</body>
+</html>
