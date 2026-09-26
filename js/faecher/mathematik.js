@@ -1291,6 +1291,7 @@
     name: "Mathematik",
     tagline: "13 Themen · unbegrenzt neue Aufgaben",
     countdownLabel: "Matheprüfung",
+    note: "Die Themen orientieren sich an den typischen Prüfungsinhalten der Wirtschaftsschule in Bayern. Gleiche sie mit der Themenliste deiner Lehrkraft ab.",
     topics,
   });
 })();

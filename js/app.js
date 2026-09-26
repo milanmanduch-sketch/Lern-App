@@ -112,7 +112,7 @@
 
     view.innerHTML = `
       <section class="hero">
-        <span class="eyebrow">Abschlussprüfung Wirtschaftsschule · Einstellungstest Mechatronik</span>
+        <span class="eyebrow">Abschlussprüfung · Einstellungstest · Physik</span>
         <h1>Jeden Tag ein paar Aufgaben – <span class="hl">dann sitzt es in der Prüfung.</span></h1>
         <p>Wähle einen Bereich. Zu jedem Thema gibt es eine kurze Erklärung, unbegrenzt neue Übungsaufgaben mit Lösungsweg und eine Simulation wie in der echten Prüfung.</p>
       </section>
@@ -169,7 +169,7 @@
         ${s.intro ? `<div class="stack intro">${s.intro}</div>` : ""}
       </section>
       <section class="actions">
-        <button class="sheet action main" data-go="${s.id}.pruefung"><strong>${examName(s)} simulieren</strong><span>${graded(s) ? "Gemischte Aufgaben auf Zeit, mit Note" : "Gemischte Aufgaben mit Zeitlimit"}${last ? ` · zuletzt ${graded(s) ? "Note " + last.grade + ", " : ""}${last.pct} %` : ""}</span></button>
+        <button class="sheet action main" data-go="${s.id}.pruefung"><strong>${examName(s)} simulieren</strong><span>${graded(s) ? "Gemischte Aufgaben auf Zeit, mit Note" : examCfg(s).timed === false ? "Gemischte Aufgaben aus allen Themen" : "Gemischte Aufgaben mit Zeitlimit"}${last ? ` · zuletzt ${graded(s) ? "Note " + last.grade + ", " : ""}${last.pct} %` : ""}</span></button>
         <button class="sheet action" data-go="${s.id}.schwaechen"><strong>Schwächen trainieren</strong><span>Aufgaben aus deinen unsichersten Themen</span></button>
         <button class="sheet action" data-go="${s.id}.formeln"><strong>Formelsammlung</strong><span>Alle Formeln auf einen Blick</span></button>
       </section>
@@ -186,7 +186,7 @@
             </button>`;
           }).join("")}
         </div>
-        <p class="note">Die Themen orientieren sich an den typischen Prüfungsinhalten der Wirtschaftsschule in Bayern. Gleiche sie mit der Themenliste deiner Lehrkraft ab.</p>
+        ${s.note ? `<p class="note">${esc(s.note)}</p>` : ""}
       </section>`;
     view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
   }
@@ -403,7 +403,7 @@
     const cfg = examCfg(s);
     const sel = new Set(s.topics.map((t) => t.id));
     let count = cfg.counts[1];
-    let limit = !cfg.grade; // Einstellungstests laufen immer auf Zeit
+    let limit = cfg.timed ?? !cfg.grade; // Einstellungstests laufen standardmäßig auf Zeit
     const mins = (n) => Math.round((n * cfg.secPerTask) / 60);
     view.innerHTML = `
       <section class="hero">
@@ -411,7 +411,7 @@
         <h1>${graded(s) ? "Probeprüfung" : "Probetest"} ${esc(s.name)}</h1>
         <p>${graded(s)
           ? "Du bekommst gemischte Aufgaben ohne Rückmeldung zwischendurch. Am Ende siehst du deine Note und alle Lösungswege. Leg Taschenrechner, Stift und Papier bereit."
-          : "Gemischte Aufgaben aus allen Bereichen, wie im echten Einstellungstest. Nur Stift und Papier – kein Taschenrechner. Ist die Zeit abgelaufen, wird automatisch abgegeben."}</p>
+          : s.examText || "Gemischte Aufgaben aus allen Bereichen, wie im echten Einstellungstest. Nur Stift und Papier – kein Taschenrechner. Ist die Zeit abgelaufen, wird automatisch abgegeben."}</p>
       </section>
       <section class="sheet stack">
         <span class="eyebrow">Anzahl Aufgaben</span>

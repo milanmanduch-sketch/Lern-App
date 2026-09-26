@@ -90,7 +90,7 @@
   }
 
   /* ---------- SVG: Koordinatensystem ---------- */
-  function plot({ fns = [], points = [], xr = [-6, 6], yr = [-6, 6], w = 320, h = 320 }) {
+  function plot({ fns = [], points = [], xr = [-6, 6], yr = [-6, 6], w = 320, h = 320, xl = "x", yl = "y" }) {
     const pad = 22;
     const sx = (x) => pad + ((x - xr[0]) / (xr[1] - xr[0])) * (w - 2 * pad);
     const sy = (y) => h - pad - ((y - yr[0]) / (yr[1] - yr[0])) * (h - 2 * pad);
@@ -103,8 +103,8 @@
       g += `<line x1="${sx(xr[0])}" y1="${sy(y)}" x2="${sx(xr[1])}" y2="${sy(y)}" class="pl-grid"/>`;
     g += `<line x1="${sx(xr[0])}" y1="${sy(0)}" x2="${sx(xr[1])}" y2="${sy(0)}" class="pl-axis"/>`;
     g += `<line x1="${sx(0)}" y1="${sy(yr[0])}" x2="${sx(0)}" y2="${sy(yr[1])}" class="pl-axis"/>`;
-    g += `<text x="${sx(xr[1]) - 4}" y="${sy(0) - 6}" class="pl-lab" text-anchor="end">x</text>`;
-    g += `<text x="${sx(0) + 6}" y="${sy(yr[1]) + 10}" class="pl-lab">y</text>`;
+    g += `<text x="${sx(xr[1]) - 4}" y="${sy(0) - 6}" class="pl-lab" text-anchor="end">${xl}</text>`;
+    g += `<text x="${sx(0) + 6}" y="${sy(yr[1]) + 10}" class="pl-lab">${yl}</text>`;
     for (let x = Math.ceil(xr[0] / stepX) * stepX; x <= xr[1]; x += stepX)
       if (x !== 0 && x !== xr[1])
         g += `<text x="${sx(x)}" y="${sy(0) + 13}" class="pl-num" text-anchor="middle">${num(x)}</text>`;
@@ -158,5 +158,11 @@
     </svg></div>`;
   }
 
-  LernApp.u = { R, RNZ, pick, shuffle, round, num, fix, eur, pct, par, coef, poly, gcd, MINUS, parseNumber, plot, triangle };
+  // Multiple Choice: richtige Antwort + Distraktoren, gemischt
+  const mcq = (right, wrong, extra = {}) => {
+    const options = shuffle([right, ...wrong]);
+    return { options, correct: options.indexOf(right), ...extra };
+  };
+
+  LernApp.u = { mcq, R, RNZ, pick, shuffle, round, num, fix, eur, pct, par, coef, poly, gcd, MINUS, parseNumber, plot, triangle };
 })();

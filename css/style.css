@@ -476,6 +476,22 @@ th { background: var(--accent-soft); font-weight: 700; }
 #clock { white-space: nowrap; }
 #clock.urgent { color: var(--bad); font-weight: 700; }
 
+/* ---------- Physik ---------- */
+.merke { border: 1.5px solid var(--accent); background: var(--accent-soft); border-radius: 8px; padding: 10px 14px; }
+.dreieck { display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center; }
+.dreieck svg { width: 150px; flex: none; }
+.dreieck p { flex: 1; min-width: 200px; }
+.wire { stroke: var(--ink); stroke-width: 2; fill: none; }
+.cell-long { stroke: var(--ink); stroke-width: 3; }
+.cell-short { stroke: var(--ink); stroke-width: 6; }
+.res { fill: var(--sheet); stroke: var(--ink); stroke-width: 2; }
+.node { fill: var(--ink); }
+.c-lab { fill: var(--ink); font: 700 12px var(--f-mono); }
+.fa { stroke: var(--accent); stroke-width: 3; }
+.fa-h { fill: var(--accent); }
+.fb { stroke: var(--bad); stroke-width: 3; }
+.fb-h { fill: var(--bad); }
+
 @media (max-width: 640px) {
   .mc.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
