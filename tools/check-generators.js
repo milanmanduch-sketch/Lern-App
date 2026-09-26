@@ -21,7 +21,8 @@ for (const subject of ctx.LernApp.subjects) {
           /NaN|undefined|Infinity|\[object/.test(text) ||
           (!t.mc && !(t.fields && t.fields.length)) ||
           (t.fields || []).some((f) => typeof f.ans !== "number" || !isFinite(f.ans)) ||
-          (t.mc && !(t.mc.correct >= 0 && t.mc.correct < t.mc.options.length));
+          (t.mc && !(t.mc.correct >= 0 && t.mc.correct < t.mc.options.length)) ||
+          (t.mc && new Set(t.mc.options).size !== t.mc.options.length);
         if (bad) {
           problems++;
           if (problems < 15) console.log(`✗ ${subject.id}/${topic.id} #${gi}:`, JSON.stringify(t).slice(0, 300));

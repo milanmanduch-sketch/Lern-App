@@ -1290,6 +1290,7 @@
     id: "mathe",
     name: "Mathematik",
     tagline: "13 Themen · unbegrenzt neue Aufgaben",
+    countdownLabel: "Matheprüfung",
     topics,
   });
 })();

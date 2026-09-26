@@ -207,7 +207,8 @@ p { margin: 0; }
   line-height: 1.1;
 }
 .stat span { font-size: 0.85rem; color: var(--ink-soft); }
-.countdown { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.countdown { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 24px; }
+.cd { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
 .countdown input[type="date"] {
   border: 1.5px solid var(--line);
   border-radius: 8px;
@@ -443,7 +444,40 @@ th { background: var(--accent-soft); font-weight: 700; }
 .note { font-size: 0.85rem; color: var(--ink-faint); max-width: 70ch; }
 .confirm { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 
+/* ---------- Einstellungstest ---------- */
+.intro { max-width: 68ch; color: var(--ink-soft); }
+.mc.grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.mc.grid button { display: grid; place-items: center; padding: 10px; }
+.figrow { display: flex; flex-wrap: wrap; gap: 16px; margin-top: 10px; align-items: flex-start; }
+.figrow > div { display: grid; gap: 4px; justify-items: center; font-size: 0.8rem; color: var(--ink-soft); }
+.fig { display: block; max-width: 100%; height: auto; }
+.fg-on { fill: var(--ink); }
+.fg-off { fill: var(--accent-soft); }
+.seq { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.seq span { font-family: var(--f-mono); font-size: 1.15rem; font-weight: 700; min-width: 3ch; padding: 6px 12px; border: 1.5px solid var(--line); border-radius: 8px; background: var(--paper); text-align: center; font-variant-numeric: tabular-nums; }
+.seq span.q { border-style: dashed; border-color: var(--accent); color: var(--accent); }
+.conc { font-family: var(--f-mono); font-size: 1.3rem; letter-spacing: 0.12em; word-spacing: 0.5em; line-height: 2; margin-top: 10px; padding: 10px 14px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; }
+.conc-t { font-family: var(--f-mono); font-size: 1.2rem; }
+.conc-tbl td { font-size: 1.05rem; letter-spacing: 0.08em; padding: 4px 14px; }
+.plot.wide { max-width: 440px; }
+.gear { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 5; stroke-dasharray: 5 4; }
+.gear-hub { fill: var(--ink); }
+.gear-lab { fill: var(--ink-faint); font: 12px var(--f-mono); }
+.gear-dir { fill: var(--accent); font: 700 22px var(--f-body); }
+.gear-q { fill: var(--bad); font: 700 22px var(--f-mono); }
+.pulley { fill: var(--accent-soft); stroke: var(--ink); stroke-width: 2; }
+.belt { stroke: var(--ink); stroke-width: 3; }
+.beam { stroke: var(--ink); stroke-width: 6; stroke-linecap: round; }
+.fulcrum { fill: var(--ink-soft); }
+.arrow { stroke: var(--bad); stroke-width: 2.5; }
+.arrowhead { fill: var(--bad); }
+.grade.pct { font-size: 2rem; transform: none; border-color: var(--accent); color: var(--accent); }
+.grade.pct small { font-size: 1rem; }
+#clock { white-space: nowrap; }
+#clock.urgent { color: var(--bad); font-weight: 700; }
+
 @media (max-width: 640px) {
+  .mc.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .stat b { font-size: 1.25rem; }
   .subjects, .actions { grid-template-columns: minmax(0, 1fr); }

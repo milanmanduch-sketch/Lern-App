@@ -14,11 +14,12 @@
 
   /* ================= Speicher ================= */
   const KEY = "lernapp.v1";
-  let store = { topics: {}, days: {}, examDate: "", exams: [] };
+  let store = { topics: {}, days: {}, dates: {}, exams: [] };
   try {
     const raw = localStorage.getItem(KEY);
     if (raw) store = Object.assign(store, JSON.parse(raw));
   } catch (e) { /* ohne Speicher weiterarbeiten */ }
+  if (store.examDate) { store.dates.mathe = store.examDate; delete store.examDate; } // alte Version
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) { /* ignorieren */ }
   };
@@ -92,13 +93,28 @@
     const a = all.reduce((s, t) => s + t.a, 0);
     const c = all.reduce((s, t) => s + t.c, 0);
     const heute = store.days[today()] || 0;
-    const days = store.examDate ? Math.ceil((new Date(store.examDate + "T08:00") - new Date()) / 864e5) : null;
+    const daysTo = (d) => (d ? Math.ceil((new Date(d + "T08:00") - new Date()) / 864e5) : null);
+    const countdown = (s) => {
+      const d = store.dates[s.id] || "";
+      const days = daysTo(d);
+      const label = s.countdownLabel || "Prüfung";
+      return `<div class="cd">
+        <div class="stack" style="gap:2px">
+          <span class="eyebrow">${esc(label)}</span>
+          ${days == null ? `<span class="muted">Termin eintragen</span>`
+            : days > 1 ? `<span><span class="big">${days}</span> Tage</span>`
+            : days === 1 ? `<span class="big">Morgen!</span>`
+            : days === 0 ? `<span class="big">Heute – viel Erfolg!</span>` : `<span class="muted">vorbei</span>`}
+        </div>
+        <input type="date" data-date="${s.id}" aria-label="Termin ${esc(label)}" value="${esc(d)}">
+      </div>`;
+    };
 
     view.innerHTML = `
       <section class="hero">
-        <span class="eyebrow">Abschlussprüfung · Wirtschaftsschule Bayern</span>
+        <span class="eyebrow">Abschlussprüfung Wirtschaftsschule · Einstellungstest Mechatronik</span>
         <h1>Jeden Tag ein paar Aufgaben – <span class="hl">dann sitzt es in der Prüfung.</span></h1>
-        <p>Wähle ein Fach. Zu jedem Thema gibt es eine kurze Erklärung, unbegrenzt neue Übungsaufgaben mit Lösungsweg und eine Prüfungssimulation mit Note.</p>
+        <p>Wähle einen Bereich. Zu jedem Thema gibt es eine kurze Erklärung, unbegrenzt neue Übungsaufgaben mit Lösungsweg und eine Simulation wie in der echten Prüfung.</p>
       </section>
 
       <section class="stats">
@@ -107,21 +123,10 @@
         <div class="sheet stat"><b>${a ? Math.round((c / a) * 100) + " %" : "–"}</b><span>richtig (gesamt)</span></div>
       </section>
 
-      <section class="sheet countdown">
-        <div class="stack" style="gap:2px">
-          <span class="eyebrow">Countdown</span>
-          ${days == null ? `<span>Trag den Termin deiner Matheprüfung ein.</span>`
-            : days > 0 ? `<span><span class="big">${days}</span> Tage bis zur Prüfung</span>`
-            : days === 0 ? `<span class="big">Heute ist Prüfung – viel Erfolg!</span>` : `<span>Die Prüfung ist vorbei. Neuen Termin eintragen?</span>`}
-        </div>
-        <label class="row" style="gap:8px;margin-left:auto">
-          <span class="muted">Prüfungstag</span>
-          <input type="date" id="exam-date" value="${esc(store.examDate || "")}">
-        </label>
-      </section>
+      <section class="sheet countdown">${LernApp.subjects.map(countdown).join("")}</section>
 
       <section class="stack">
-        <h2>Fächer</h2>
+        <h2>Bereiche</h2>
         <div class="subjects">
           ${LernApp.subjects.map((s) => {
             const ms = s.topics.map((t) => mastery(s.id, t.id)).filter((m) => m != null);
@@ -144,11 +149,13 @@
       <p class="note">Dein Fortschritt wird nur in diesem Browser auf diesem Gerät gespeichert.</p>`;
 
     view.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
-    $("#exam-date").addEventListener("change", (e) => {
-      store.examDate = e.target.value;
-      save();
-      renderHome();
-    });
+    view.querySelectorAll("[data-date]").forEach((inp) =>
+      inp.addEventListener("change", () => {
+        store.dates[inp.dataset.date] = inp.value;
+        save();
+        renderHome();
+      })
+    );
   }
 
   /* ================= Fach ================= */
@@ -157,11 +164,12 @@
     const last = store.exams.filter((e) => e.sid === s.id).slice(-1)[0];
     view.innerHTML = `
       <section class="hero">
-        <span class="eyebrow">Fach</span>
+        <span class="eyebrow">${s.exam && s.exam.grade === false ? "Bereich" : "Fach"}</span>
         <h1>${esc(s.name)}</h1>
+        ${s.intro ? `<div class="stack intro">${s.intro}</div>` : ""}
       </section>
       <section class="actions">
-        <button class="sheet action main" data-go="${s.id}.pruefung"><strong>Prüfung simulieren</strong><span>Gemischte Aufgaben auf Zeit, mit Note${last ? ` · zuletzt ${last.grade} (${last.pct} %)` : ""}</span></button>
+        <button class="sheet action main" data-go="${s.id}.pruefung"><strong>${examName(s)} simulieren</strong><span>${graded(s) ? "Gemischte Aufgaben auf Zeit, mit Note" : "Gemischte Aufgaben mit Zeitlimit"}${last ? ` · zuletzt ${graded(s) ? "Note " + last.grade + ", " : ""}${last.pct} %` : ""}</span></button>
         <button class="sheet action" data-go="${s.id}.schwaechen"><strong>Schwächen trainieren</strong><span>Aufgaben aus deinen unsichersten Themen</span></button>
         <button class="sheet action" data-go="${s.id}.formeln"><strong>Formelsammlung</strong><span>Alle Formeln auf einen Blick</span></button>
       </section>
@@ -305,7 +313,7 @@
   /* ---------- Antwortfelder ---------- */
   function answerHtml(task, prefix, saved) {
     if (task.mc) {
-      return `<div class="mc" data-mc>${task.mc.options.map((o, i) =>
+      return `<div class="mc${task.mc.grid ? " grid" : ""}" data-mc>${task.mc.options.map((o, i) =>
         `<button type="button" data-i="${i}" class="${saved && saved.mc === i ? "sel" : ""}">${o}</button>`).join("")}</div>`;
     }
     return `<div class="fields">${task.fields.map((f, i) => `
@@ -380,33 +388,53 @@
 
   /* ================= Prüfungssimulation ================= */
   const noteFor = (p) => (p >= 92 ? 1 : p >= 81 ? 2 : p >= 67 ? 3 : p >= 50 ? 4 : p >= 30 ? 5 : 6);
+  // Fächer können die Simulation anpassen: exam = { counts, secPerTask, grade: false }
+  const examCfg = (s) => Object.assign({ counts: [8, 12, 20], secPerTask: 240, grade: true }, s.exam || {});
+  const graded = (s) => examCfg(s).grade;
+  const examName = (s) => (graded(s) ? "Prüfung" : "Test");
+  const verdict = (p) =>
+    p >= 85 ? "Sehr gut vorbereitet" : p >= 70 ? "Gut vorbereitet" : p >= 50 ? "Solide – weiter üben" : "Noch viel üben";
+  const mmss = (sec) => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 
   function renderExam(s) {
-    setCrumbs([s.name, "Prüfung simulieren"]);
+    setCrumbs([s.name, examName(s) + " simulieren"]);
     if (exam && exam.sid === s.id && !exam.done) return examQuestion(s);
     if (exam && exam.sid === s.id && exam.done) return examResult(s);
+    const cfg = examCfg(s);
     const sel = new Set(s.topics.map((t) => t.id));
-    let count = 12;
+    let count = cfg.counts[1];
+    let limit = !cfg.grade; // Einstellungstests laufen immer auf Zeit
+    const mins = (n) => Math.round((n * cfg.secPerTask) / 60);
     view.innerHTML = `
       <section class="hero">
-        <span class="eyebrow">Prüfungssimulation</span>
-        <h1>Probeprüfung ${esc(s.name)}</h1>
-        <p>Du bekommst gemischte Aufgaben ohne Rückmeldung zwischendurch. Am Ende siehst du deine Note und alle Lösungswege. Leg Taschenrechner, Stift und Papier bereit.</p>
+        <span class="eyebrow">${graded(s) ? "Prüfungssimulation" : "Testsimulation"}</span>
+        <h1>${graded(s) ? "Probeprüfung" : "Probetest"} ${esc(s.name)}</h1>
+        <p>${graded(s)
+          ? "Du bekommst gemischte Aufgaben ohne Rückmeldung zwischendurch. Am Ende siehst du deine Note und alle Lösungswege. Leg Taschenrechner, Stift und Papier bereit."
+          : "Gemischte Aufgaben aus allen Bereichen, wie im echten Einstellungstest. Nur Stift und Papier – kein Taschenrechner. Ist die Zeit abgelaufen, wird automatisch abgegeben."}</p>
       </section>
       <section class="sheet stack">
         <span class="eyebrow">Anzahl Aufgaben</span>
-        <div class="chips" id="count">${[8, 12, 20].map((n) => `<button class="chip" aria-pressed="${n === count}" data-n="${n}">${n} Aufgaben · ca. ${n * 4} Min.</button>`).join("")}</div>
+        <div class="chips" id="count">${cfg.counts.map((n) => `<button class="chip" aria-pressed="${n === count}" data-n="${n}">${n} Aufgaben · ${graded(s) ? "ca. " : ""}${mins(n)} Min.</button>`).join("")}</div>
+        <span class="eyebrow" style="margin-top:8px">Zeit</span>
+        <div class="chips" id="limit"><button class="chip" aria-pressed="${limit}" data-l="1">Mit Zeitlimit</button><button class="chip" aria-pressed="${!limit}" data-l="0">Ohne Zeitlimit</button></div>
         <span class="eyebrow" style="margin-top:8px">Themen</span>
         <div class="chips" id="tsel">${s.topics.map((t) => `<button class="chip" aria-pressed="true" data-t="${t.id}">${esc(t.title)}</button>`).join("")}</div>
-        <div class="row" style="margin-top:8px"><button class="btn primary" id="start">Prüfung starten</button></div>
+        <div class="row" style="margin-top:8px"><button class="btn primary" id="start">${examName(s)} starten</button></div>
       </section>
       ${store.exams.filter((e) => e.sid === s.id).length ? `
       <section class="sheet stack">
-        <span class="eyebrow">Bisherige Probeprüfungen</span>
-        <div class="tbl"><table><tr><th>Datum</th><th>Aufgaben</th><th>Ergebnis</th><th>Note</th></tr>
-        ${store.exams.filter((e) => e.sid === s.id).slice(-8).reverse().map((e) => `<tr><td>${esc(e.date)}</td><td>${e.n}</td><td>${e.pct} %</td><td>${e.grade}</td></tr>`).join("")}
+        <span class="eyebrow">Bisherige Durchgänge</span>
+        <div class="tbl"><table><tr><th>Datum</th><th>Aufgaben</th><th>Ergebnis</th>${graded(s) ? "<th>Note</th>" : ""}</tr>
+        ${store.exams.filter((e) => e.sid === s.id).slice(-8).reverse().map((e) => `<tr><td>${esc(e.date)}</td><td>${e.n}</td><td>${e.pct} %</td>${graded(s) ? `<td>${e.grade}</td>` : ""}</tr>`).join("")}
         </table></div>
       </section>` : ""}`;
+    view.querySelectorAll("#limit .chip").forEach((b) =>
+      b.addEventListener("click", () => {
+        limit = b.dataset.l === "1";
+        view.querySelectorAll("#limit .chip").forEach((x) => x.setAttribute("aria-pressed", x === b));
+      })
+    );
     view.querySelectorAll("#count .chip").forEach((b) =>
       b.addEventListener("click", () => {
         count = +b.dataset.n;
@@ -427,7 +455,7 @@
       let pool = [];
       while (pool.length < count) pool = pool.concat(shuffle(ts));
       const items = pool.slice(0, count).map((t) => ({ topic: t, task: pick(t.gens)(), ans: null }));
-      exam = { sid: s.id, items, i: 0, start: Date.now(), done: false };
+      exam = { sid: s.id, items, i: 0, start: Date.now(), done: false, limit: limit ? count * cfg.secPerTask : 0 };
       examQuestion(s);
     });
   }
@@ -453,7 +481,7 @@
           <span class="confirm" id="submit-box"><button class="btn ${exam.i === n - 1 ? "primary" : ""}" id="submit">Abgeben</button></span>
         </div>
       </article>
-      <p class="note">Leere Felder zählen als falsch. Du kannst mit „Zurück“ Antworten ändern, bis du abgibst.</p>`;
+      <p class="note">Leere Felder zählen als falsch. Du kannst mit „Zurück“ Antworten ändern, bis du abgibst.${exam.limit ? " Ist die Zeit um, wird automatisch abgegeben." : ""}</p>`;
     const root = $("#exam-task");
     bindMc(root);
     const store_ = () => (it.ans = readAnswer(it.task, root));
@@ -474,7 +502,20 @@
     const tick = () => {
       const sec = Math.floor((Date.now() - exam.start) / 1000);
       const c = $("#clock");
-      if (c) c.textContent = `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+      if (!exam.limit) {
+        if (c) c.textContent = mmss(sec);
+        return;
+      }
+      const left = exam.limit - sec;
+      if (left <= 0) {
+        store_();
+        exam.timeUp = true;
+        return finishExam(s);
+      }
+      if (c) {
+        c.textContent = "noch " + mmss(left);
+        c.classList.toggle("urgent", left <= 60);
+      }
     };
     tick();
     timer = setInterval(tick, 1000);
@@ -498,7 +539,7 @@
     exam.pts = pts;
     exam.pct = Math.round((pts / exam.items.length) * 100);
     exam.grade = noteFor(exam.pct);
-    store.exams.push({ sid: s.id, date: new Date().toLocaleDateString("de-DE"), n: exam.items.length, pct: exam.pct, grade: exam.grade });
+    store.exams.push({ sid: s.id, date: new Date().toLocaleDateString("de-DE"), n: exam.items.length, pct: exam.pct, grade: graded(s) ? exam.grade : null });
     save();
     examResult(s);
   }
@@ -514,11 +555,13 @@
     const weak = Object.entries(byTopic).filter(([, [c, n]]) => c < n).map(([t]) => t);
     view.innerHTML = `
       <section class="sheet result-grade">
-        <div class="grade" aria-label="Note ${e.grade}">${e.grade}</div>
+        ${graded(s) ? `<div class="grade" aria-label="Note ${e.grade}">${e.grade}</div>` : `<div class="grade pct" aria-label="${e.pct} Prozent">${e.pct}<small>%</small></div>`}
         <div class="stack" style="gap:4px;flex:1;min-width:240px">
-          <span class="eyebrow">Ergebnis der Probeprüfung</span>
-          <h1>${e.pts} von ${e.items.length} richtig · ${e.pct} %</h1>
-          <span class="muted">Bearbeitungszeit ${Math.floor(e.secs / 60)} Min. ${e.secs % 60} Sek. · Note als Richtwert (≥ 92 % → 1, ≥ 81 % → 2, ≥ 67 % → 3, ≥ 50 % → 4, ≥ 30 % → 5)</span>
+          <span class="eyebrow">Ergebnis ${graded(s) ? "der Probeprüfung" : "des Probetests"}${e.timeUp ? " · Zeit abgelaufen" : ""}</span>
+          <h1>${e.pts} von ${e.items.length} richtig${graded(s) ? ` · ${e.pct} %` : ` · ${verdict(e.pct)}`}</h1>
+          <span class="muted">Bearbeitungszeit ${Math.floor(e.secs / 60)} Min. ${e.secs % 60} Sek.${graded(s)
+            ? " · Note als Richtwert (≥ 92 % → 1, ≥ 81 % → 2, ≥ 67 % → 3, ≥ 50 % → 4, ≥ 30 % → 5)"
+            : " · In echten Einstellungstests wird meist mit anderen Bewerbern verglichen. Ziel: 70 % und mehr."}</span>
         </div>
       </section>
       ${weak.length ? `<section class="sheet stack"><span class="eyebrow">Das solltest du wiederholen</span>
@@ -541,7 +584,7 @@
             </details>`).join("")}
         </div>
       </section>
-      <div class="row"><button class="btn primary" id="again">Neue Probeprüfung</button><button class="btn" data-go="${s.id}">Zur Themenübersicht</button></div>`;
+      <div class="row"><button class="btn primary" id="again">${graded(s) ? "Neue Probeprüfung" : "Neuer Probetest"}</button><button class="btn" data-go="${s.id}">Zur Themenübersicht</button></div>`;
     e.items.forEach((it, k) => {
       const root = view.querySelector(`[data-k="${k}"]`);
       showMarks(it.task, root, it.ans, it.res, false);

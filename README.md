@@ -1,7 +1,8 @@
 # Prüfungstrainer Wirtschaftsschule
 
-Lern-App zur Vorbereitung auf die **Abschlussprüfung an der Wirtschaftsschule in Bayern**.
-Los geht es mit **Mathematik**. Weitere Fächer (Deutsch, Englisch, BSK) lassen sich später ergänzen.
+Lern-App zur Vorbereitung auf die **Abschlussprüfung an der Wirtschaftsschule in Bayern** (Mathematik)
+und auf **Einstellungstests für die Mechatronik-Ausbildung** (z. B. BMW, MTU, TUM).
+Weitere Fächer (Deutsch, Englisch, BSK) lassen sich später ergänzen.
 
 ## Was die App kann
 
@@ -10,6 +11,11 @@ Los geht es mit **Mathematik**. Weitere Fächer (Deutsch, Englisch, BSK) lassen 
   Terme & Gleichungen · Lineare Funktionen · Lineare Gleichungssysteme ·
   Kosten, Erlös & Gewinn (Break-even) · Quadratische Funktionen · Wachstum & Abnahme ·
   Pythagoras & Trigonometrie · Flächen & Körper · Statistik · Wahrscheinlichkeit
+- **Einstellungstest Mechatronik** mit 10 Bereichen:
+  Kopfrechnen (ohne Taschenrechner) · Einheiten umrechnen · Zahlenreihen · Sprachlogik (Analogien, „passt nicht“) ·
+  Räumliches Denken (Figuren drehen/spiegeln) · Technisches Verständnis (Zahnräder, Riemen, Hebel, Flaschenzug) ·
+  Elektrotechnik (Ohmsches Gesetz, Leistung, Schaltungen) · Physik & Mechanik · Konzentration · Technik- & Allgemeinwissen.
+  Die Testsimulation läuft mit Zeitlimit (45 Sekunden pro Aufgabe) und gibt automatisch ab, wenn die Zeit um ist.
 - **Unbegrenzt neue Übungsaufgaben**: Die Zahlen werden jedes Mal neu erzeugt, mit Tipp und vollständigem Lösungsweg.
 - **Prüfungssimulation** mit 8, 12 oder 20 gemischten Aufgaben, Stoppuhr, Note (Richtwert) und Auswertung pro Thema.
 - **Schwächen trainieren**: Themen mit vielen Fehlern kommen häufiger dran.
@@ -29,7 +35,8 @@ Eingaben dürfen mit Komma oder Punkt gemacht werden (`12,5`, `12.5`, `1.234,50`
 index.html                 Grundgerüst
 css/style.css              Gestaltung
 js/core.js                 Fächer-Register, Zahlenformat, Eingabe-Auswertung, Grafiken (SVG)
-js/faecher/mathematik.js   Themen, Erklärungen, Formeln und Aufgaben-Generatoren
+js/faecher/mathematik.js   Mathe: Themen, Erklärungen, Formeln und Aufgaben-Generatoren
+js/faecher/einstellungstest.js  Einstellungstest Mechatronik
 js/app.js                  Oberfläche: Üben, Prüfung, Formelsammlung, Fortschritt
 tools/check-generators.js  Test: erzeugt 400 Aufgaben pro Generator und prüft sie
 tools/build.js             Baut dist/pruefungstrainer.html
@@ -47,6 +54,9 @@ und sie in `index.html` vor `js/app.js` einbinden. Ein Thema besteht aus `theory
 // oder Multiple Choice:
 { q: "…", mc: { options: ["A", "B"], correct: 0 }, hint: "…", steps: ["…"] }
 ```
+
+Optional pro Fach: `countdownLabel`, `intro` (HTML) und `exam: { counts: [15, 25, 40], secPerTask: 45, grade: false }`
+(ohne Note, mit Zeitlimit).
 
 `dp` ist die verlangte Anzahl Nachkommastellen; die Antwort darf um eine Einheit in der letzten Stelle abweichen.
 
