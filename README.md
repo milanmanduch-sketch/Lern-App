@@ -17,7 +17,7 @@ es wird nichts hochgeladen. Funktioniert nach dem ersten Öffnen auch offline.
 1. Repository auf **public** stellen (Settings → General → Danger Zone → Change visibility).
 2. Settings → Pages → Source: „Deploy from a branch“, Branch auswählen, Ordner `/ (root)` → Save.
 3. Nach 1–2 Minuten ist die App erreichbar unter
-   `https://milanmanduch-sketch.github.io/lern-app/duplex/`
+   `https://milanmanduch-sketch.github.io/Lern-App/duplex/`
 4. Auf dem iPhone in Safari öffnen → Teilen → **Zum Home-Bildschirm**.
 
 Bei Änderungen an Dateien in `duplex/` die Cache-Version in `duplex/sw.js` erhöhen.
