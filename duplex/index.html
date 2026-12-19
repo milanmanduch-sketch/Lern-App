@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1240e0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Duplex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<title>Duplex-Sortierer</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0d14,#e9ecf7);--mute:light-dark(#4a5170,#a3abc8);--zone:light-dark(#eef2ff,#141a33);--line:light-dark(#c9d3f5,#2a3463);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--warn:light-dark(#a33a00,#ffb27a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-weight:600;line-height:1.05;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.in{max-width:1240px;margin:0 auto}
+header{background:var(--co);color:#fff;padding-top:max(clamp(20px,3vw,40px),calc(env(safe-area-inset-top,0px) + 12px))}
+header h1{font-size:clamp(32px,5vw,48px)}
+header p{margin:10px 0 0;max-width:62ch;color:#dfe6ff}
+.flow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:20px}
+.st{display:flex;gap:4px;align-items:center}
+.st span{font:600 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;width:28px;height:36px;display:grid;place-items:center;background:#fff;color:var(--co);border-radius:3px;box-shadow:2px 2px 0 #0a2a99}
+.st span.b{background:#c9d6ff}
+.st i{font-style:normal;color:#dfe6ff;font-size:14px;margin-left:6px}
+.ar{color:#fff;font-size:22px}
+main .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.zone{background:var(--zone);border:2px dashed var(--line);border-radius:10px;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:190px;transition:border-color .15s}
+.zone.over{border-color:var(--co2)}
+.zone h2{font-size:24px;display:flex;gap:10px;align-items:baseline}
+.zone h2 small{font:500 14px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;color:var(--mute)}
+.zone p{margin:0;color:var(--mute);font-size:15px}
+.zone .files{font-size:14px;color:var(--ink);overflow-wrap:anywhere}
+.zone .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+.zone[hidden]{display:none}
+button,label.btn,a.btn{font:600 16px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:44px;padding:10px 18px;border-radius:8px;border:2px solid var(--co2);background:transparent;color:var(--co2);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+a.btn{text-decoration:none}a.btn[hidden],button[hidden]{display:none}
+button.pri{background:var(--co);border-color:var(--co);color:#fff}
+button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible,label.btn:focus-within,input:focus-visible+span{outline:3px solid #ff8a00;outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:4px 20px;margin-top:18px}
+.opt{display:flex;gap:10px;align-items:flex-start;min-height:44px;padding:8px 0;cursor:pointer}
+.opt input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--co);flex:none}
+.opt b{display:block;font-weight:600}
+.opt small{color:var(--mute);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.seg label{display:flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px;border:2px solid var(--line);border-radius:8px;cursor:pointer;font-weight:500}
+.seg label:has(input:checked){border-color:var(--co2);background:var(--zone)}
+.seg input{accent-color:var(--co);width:18px;height:18px;margin:0}
+.bar{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.bar .sum{font:600 20px -apple-system,BlinkMacSystemFont,system-ui,sans-serif}
+#msg{font-size:15px;color:var(--mute)}
+#msg.w{color:var(--warn)}
+#prev h2{font-size:28px}
+#prev .hint{color:var(--mute);margin:6px 0 16px;font-size:15px}
+#pages{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:14px}
+.pg{position:relative;background:none;border:0;padding:0;margin:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;color:var(--ink);font:500 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;min-height:0;border-radius:4px}
+.pg .sh{aspect-ratio:1/1.414;background:#fff;border:1px solid var(--line);box-shadow:3px 3px 0 var(--line);display:grid;place-items:center;overflow:hidden;border-radius:2px}
+.pg canvas,.pg img{width:100%;height:100%;object-fit:contain;display:block}
+.pg.r canvas,.pg.r img{transform:rotate(180deg)}
+.pg .tg{display:flex;justify-content:space-between;gap:4px}
+.pg .tg em{font-style:normal;color:var(--mute)}
+.pg.x .sh{opacity:.28}
+.pg.x .tg b{text-decoration:line-through}
+.pg .no{position:absolute;top:6px;left:6px;background:var(--co);color:#fff;font:600 13px -apple-system,BlinkMacSystemFont,system-ui,sans-serif;padding:1px 7px;border-radius:3px}
+.pg.x .no{background:#888}
+.pg.bk .sh{border-color:var(--co2)}
+.empty{border:1px solid var(--line);border-radius:10px;padding:28px;color:var(--mute);text-align:center}
+footer{color:var(--mute);font-size:14px;padding-bottom:max(clamp(20px,3vw,40px),env(safe-area-inset-bottom,0px))}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>Duplex-Sortierer</h1>
+  <p>Für Scanner mit Einzug, die nur eine Seite können: Stapel einmal scannen, umdrehen, nochmal scannen. Hier beide Scans ablegen – die Seiten landen in der richtigen Reihenfolge in einem PDF. Alles bleibt auf deinem Gerät.</p>
+  <div class="flow" aria-hidden="true">
+    <div class="st"><span>1</span><span>3</span><span>5</span><i>Vorderseiten</i></div>
+    <div class="ar">+</div>
+    <div class="st"><span class="b">6</span><span class="b">4</span><span class="b">2</span><i>Stapel umgedreht</i></div>
+    <div class="ar">→</div>
+    <div class="st"><span>1</span><span class="b">2</span><span>3</span><span class="b">4</span><span>5</span><span class="b">6</span></div>
+  </div>
+</div></header>
+
+<main class="band"><div class="in">
+  <div class="seg" role="radiogroup" aria-label="Wie hast du gescannt?">
+    <label><input type="radio" name="mode" id="m2" value="two" checked> Zwei Scans (Vorder- und Rückseiten getrennt)</label>
+    <label><input type="radio" name="mode" id="m1" value="one"> Ein Scan mit allem (erst Vorder-, dann Rückseiten)</label>
+  </div>
+
+  <div class="grid">
+    <section class="zone" id="zf" data-side="front">
+      <h2><span id="tf">1 · Vorderseiten</span> <small id="cf">leer</small></h2>
+      <p id="df">Der erste Durchlauf: Stapel so eingelegt, wie er ist. PDF oder Bilder (JPG, PNG).</p>
+      <div class="files" id="ff"></div>
+      <div class="row">
+        <label class="btn">Datei wählen<input type="file" id="if" accept="application/pdf,image/*" multiple></label>
+        <button type="button" id="xf" hidden>Entfernen</button>
+      </div>
+    </section>
+    <section class="zone" id="zb" data-side="back">
+      <h2>2 · Rückseiten <small id="cb">leer</small></h2>
+      <p>Der zweite Durchlauf: denselben Stapel umgedreht eingelegt. Die letzte Rückseite kommt dabei zuerst – das wird automatisch umgekehrt.</p>
+      <div class="files" id="fb"></div>
+      <div class="row">
+        <label class="btn">Datei wählen<input type="file" id="ib" accept="application/pdf,image/*" multiple></label>
+        <button type="button" id="xb" hidden>Entfernen</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="orev" checked><span><b>Rückseiten umkehren</b><small>Richtig, wenn du den Stapel einfach umdrehst und neu einlegst.</small></span></label>
+    <label class="opt"><input type="checkbox" id="orot"><span><b>Rückseiten um 180° drehen</b><small>Falls die Rückseiten im Ergebnis auf dem Kopf stehen.</small></span></label>
+    <label class="opt"><input type="checkbox" id="oblank" checked><span><b>Leere Seiten weglassen</b><small>Unbedruckte Rückseiten werden erkannt und ausgelassen.</small></span></label>
+  </div>
+
+  <div class="bar">
+    <span class="sum" id="sum">Noch keine Seiten</span>
+    <button type="button" class="pri" id="go" disabled>PDF erstellen</button>
+    <button type="button" id="share" hidden>Teilen / Sichern</button>
+    <a id="save" class="btn" hidden>Herunterladen</a>
+    <span id="msg" role="status"></span>
+  </div>
+</div></main>
+
+<section class="band" id="prev"><div class="in">
+  <h2>Ergebnis-Vorschau</h2>
+  <p class="hint">Blau umrandet = Rückseite. Tippe auf eine Seite, um sie wegzulassen oder wieder aufzunehmen.</p>
+  <div id="pages"><div class="empty">Lege oben die Scans ab – hier erscheint dann die sortierte Reihenfolge.</div></div>
+</div></section>
+
+<footer class="band"><div class="in">Die Dateien werden nur auf deinem Gerät verarbeitet und nirgendwo hochgeladen. Tipp: In Safari „Teilen → Zum Home-Bildschirm“, dann startet der Duplex-Sortierer wie eine App.</div></footer>
+
+<script src="lib/pdf-lib.min.js"></script>
+<script src="lib/pdf.min.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const S = { front: [], back: [], fnames: [], bnames: [], manual: new Map() };
+let busy = 0, made = null;
+
+if (window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc = 'lib/pdf.worker.min.js';
+
+const mode = () => $('m1').checked ? 'one' : 'two';
+
+function isBlank(cv) {
+  const w = cv.width, h = cv.height, ctx = cv.getContext('2d', { willReadFrequently: true });
+  const mx = Math.round(w * .06), my = Math.round(h * .05);
+  const d = ctx.getImageData(mx, my, w - 2 * mx, h - 2 * my).data;
+  let dark = 0, n = 0;
+  for (let i = 0; i < d.length; i += 8) { n++; if (d[i] * .3 + d[i + 1] * .59 + d[i + 2] * .11 < 170) dark++; }
+  return dark / n < 0.0025;
+}
+
+async function pdfPages(file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  const src = { type: 'pdf', bytes, name: file.name };
+  const doc = await pdfjsLib.getDocument({ data: bytes.slice(0) }).promise;
+  const out = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p);
+    const v0 = page.getViewport({ scale: 1 });
+    const vp = page.getViewport({ scale: 260 / v0.width });
+    const cv = document.createElement('canvas');
+    cv.width = Math.ceil(vp.width); cv.height = Math.ceil(vp.height);
+    const ctx = cv.getContext('2d', { willReadFrequently: true });
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, cv.width, cv.height);
+    await page.render({ canvasContext: ctx, viewport: vp }).promise;
+    out.push({ src, i: p - 1, cv, blank: isBlank(cv) });
+    note(`Lese ${file.name}: Seite ${p} von ${doc.numPages} …`);
+  }
+  return out;
+}
+
+async function imgPage(file) {
+  const url = URL.createObjectURL(file);
+  const img = new Image();
+  img.src = url;
+  await img.decode();
+  const cv = document.createElement('canvas');
+  const s = 260 / img.naturalWidth;
+  cv.width = 260; cv.height = Math.round(img.naturalHeight * s);
+  const ctx = cv.getContext('2d', { willReadFrequently: true });
+  ctx.drawImage(img, 0, 0, cv.width, cv.height);
+  return [{ src: { type: 'img', file, img, name: file.name }, i: 0, cv, blank: isBlank(cv) }];
+}
+
+async function add(side, files) {
+  files = [...files].sort((a, b) => a.name.localeCompare(b.name, 'de', { numeric: true }));
+  if (!files.length) return;
+  busy++; draw();
+  try {
+    for (const f of files) {
+      const isPdf = f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+      if (isPdf && !window.pdfjsLib) throw new Error('PDF-Bibliothek nicht geladen');
+      const pages = isPdf ? await pdfPages(f) : await imgPage(f);
+      S[side].push(...pages);
+      S[side === 'front' ? 'fnames' : 'bnames'].push(`${f.name} (${pages.length} S.)`);
+    }
+    note('');
+  } catch (e) {
+    note('Datei konnte nicht gelesen werden: ' + (e.message || e), true);
+  }
+  busy--; S.manual.clear(); resetOut(); draw();
+}
+
+function order() {
+  let F = S.front, B = S.back;
+  if (mode() === 'one') { const all = S.front, h = Math.ceil(all.length / 2); F = all.slice(0, h); B = all.slice(h); }
+  if ($('orev').checked) B = B.slice().reverse();
+  const out = [], n = Math.max(F.length, B.length);
+  for (let k = 0; k < n; k++) {
+    if (F[k]) out.push({ p: F[k], side: 'V', n: k + 1, key: 'f' + k });
+    if (B[k]) out.push({ p: B[k], side: 'R', n: k + 1, key: 'b' + k });
+  }
+  for (const o of out) {
+    const m = S.manual.get(o.key);
+    o.on = m !== undefined ? m : !($('oblank').checked && o.p.blank);
+  }
+  return { out, nf: F.length, nb: B.length };
+}
+
+function note(t, warn) { $('msg').textContent = t; $('msg').className = warn ? 'w' : ''; }
+
+function draw() {
+  const one = mode() === 'one';
+  $('zb').hidden = one;
+  $('tf').textContent = one ? 'Gesamter Scan' : '1 · Vorderseiten';
+  $('df').textContent = one ? 'Ein PDF, in dem erst alle Vorderseiten und dann alle (umgedrehten) Rückseiten stehen.' : 'Der erste Durchlauf: Stapel so eingelegt, wie er ist. PDF oder Bilder (JPG, PNG).';
+  $('cf').textContent = S.front.length ? `${S.front.length} Seiten` : 'leer';
+  $('cb').textContent = S.back.length ? `${S.back.length} Seiten` : 'leer';
+  $('ff').textContent = S.fnames.join(', ');
+  $('fb').textContent = S.bnames.join(', ');
+  $('xf').hidden = !S.front.length; $('xb').hidden = !S.back.length;
+
+  const { out, nf, nb } = order();
+  const on = out.filter(o => o.on).length, skipped = out.length - on;
+  $('sum').textContent = out.length ? `${on} Seiten im PDF${skipped ? ` · ${skipped} weggelassen` : ''}` : 'Noch keine Seiten';
+  $('go').disabled = !on || busy > 0 || !window.PDFLib;
+  $('go').textContent = busy ? 'Lese Dateien …' : 'PDF erstellen';
+
+  if (!busy && nf && nb && nf !== nb) note(`Achtung: ${nf} Vorderseiten, aber ${nb} Rückseiten. Prüfe die Vorschau.`, true);
+  else if (!busy && $('msg').className === 'w' && $('msg').textContent.startsWith('Achtung')) note('');
+
+  const box = $('pages');
+  if (!out.length) { box.innerHTML = '<div class="empty">Lege oben die Scans ab – hier erscheint dann die sortierte Reihenfolge.</div>'; return; }
+  box.textContent = '';
+  let num = 0;
+  for (const o of out) {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'pg' + (o.side === 'R' ? ' bk' : '') + (o.side === 'R' && $('orot').checked ? ' r' : '') + (o.on ? '' : ' x');
+    const sh = document.createElement('div'); sh.className = 'sh'; sh.append(o.p.cv);
+    const no = document.createElement('span'); no.className = 'no'; no.textContent = o.on ? ++num : '–';
+    const tg = document.createElement('div'); tg.className = 'tg';
+    const l = document.createElement('b'); l.textContent = (o.side === 'V' ? 'Vorder ' : 'Rück ') + o.n;
+    const r = document.createElement('em'); r.textContent = o.p.blank ? 'leer' : '';
+    tg.append(l, r);
+    b.append(sh, no, tg);
+    b.setAttribute('aria-pressed', String(o.on));
+    b.setAttribute('aria-label', `${l.textContent}${o.p.blank ? ', leer' : ''}, ${o.on ? 'im PDF' : 'weggelassen'}`);
+    b.addEventListener('click', () => { S.manual.set(o.key, !o.on); resetOut(); draw(); });
+    box.append(b);
+  }
+}
+
+async function jpegOf(src) {
+  if (/jpe?g/i.test(src.file.type)) return { kind: 'jpg', bytes: new Uint8Array(await src.file.arrayBuffer()) };
+  if (/png/i.test(src.file.type)) return { kind: 'png', bytes: new Uint8Array(await src.file.arrayBuffer()) };
+  const c = document.createElement('canvas');
+  c.width = src.img.naturalWidth; c.height = src.img.naturalHeight;
+  c.getContext('2d').drawImage(src.img, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', .9));
+  return { kind: 'jpg', bytes: new Uint8Array(await blob.arrayBuffer()) };
+}
+
+async function build() {
+  const { PDFDocument, degrees } = PDFLib;
+  const doc = await PDFDocument.create();
+  const rot = $('orot').checked;
+  const list = order().out.filter(o => o.on);
+  let k = 0;
+  for (const o of list) {
+    note(`Erstelle PDF: Seite ${++k} von ${list.length} …`);
+    const s = o.p.src;
+    let page;
+    if (s.type === 'pdf') {
+      s.lib ??= await PDFDocument.load(s.bytes, { ignoreEncryption: true });
+      [page] = await doc.copyPages(s.lib, [o.p.i]);
+      doc.addPage(page);
+    } else {
+      const { kind, bytes } = await jpegOf(s);
+      const im = kind === 'png' ? await doc.embedPng(bytes) : await doc.embedJpg(bytes);
+      const w = 595.28, h = w * im.height / im.width;
+      page = doc.addPage([w, h]);
+      page.drawImage(im, { x: 0, y: 0, width: w, height: h });
+    }
+    if (rot && o.side === 'R') page.setRotation(degrees((page.getRotation().angle + 180) % 360));
+  }
+  return doc.save();
+}
+
+const list = () => order().out.filter(o => o.on);
+
+function stamp() {
+  const d = new Date(), z = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`;
+}
+
+function resetOut() {
+  if (made) URL.revokeObjectURL(made.url);
+  made = null; $('share').hidden = true; $('save').hidden = true;
+}
+
+$('go').addEventListener('click', async () => {
+  $('go').disabled = true; resetOut();
+  try {
+    const bytes = await build();
+    const name = `Scan_${stamp()}.pdf`;
+    const file = new File([bytes], name, { type: 'application/pdf' });
+    made = { file, url: URL.createObjectURL(file) };
+    const a = $('save'); a.href = made.url; a.download = name; a.hidden = false;
+    $('share').hidden = !(navigator.canShare && navigator.canShare({ files: [file] }));
+    note(`Fertig: ${name} (${list().length} Seiten)`);
+  } catch (e) {
+    note('Fehler: ' + (e.message || e), true);
+  } finally { draw(); }
+});
+
+$('share').addEventListener('click', async () => {
+  if (!made) return;
+  try { await navigator.share({ files: [made.file], title: made.file.name }); }
+  catch (e) { if (e.name !== 'AbortError') note('Teilen nicht möglich: ' + e.message, true); }
+});
+
+for (const [side, z, inp, x] of [['front', 'zf', 'if', 'xf'], ['back', 'zb', 'ib', 'xb']]) {
+  $(inp).addEventListener('change', e => { add(side, e.target.files); e.target.value = ''; });
+  $(x).addEventListener('click', () => { S[side] = []; S[side === 'front' ? 'fnames' : 'bnames'] = []; S.manual.clear(); resetOut(); note(''); draw(); });
+  const zone = $(z);
+  zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('over'); });
+  zone.addEventListener('dragleave', () => zone.classList.remove('over'));
+  zone.addEventListener('drop', e => { e.preventDefault(); zone.classList.remove('over'); add(side, e.dataTransfer.files); });
+}
+for (const id of ['m1', 'm2', 'orev', 'orot', 'oblank']) $(id).addEventListener('change', () => { S.manual.clear(); resetOut(); savePrefs(); draw(); });
+if (!window.PDFLib || !window.pdfjsLib) note('Die PDF-Bibliotheken konnten nicht geladen werden. Bitte Seite neu laden.', true);
+
+const PREF = ['m1', 'm2', 'orev', 'orot', 'oblank'];
+function savePrefs() {
+  try { localStorage.setItem('duplex-prefs', JSON.stringify(Object.fromEntries(PREF.map(i => [i, $(i).checked])))); } catch {}
+}
+try {
+  const p = JSON.parse(localStorage.getItem('duplex-prefs') || '{}');
+  for (const i of PREF) if (typeof p[i] === 'boolean') $(i).checked = p[i];
+} catch {}
+
+draw();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+</script>
+</body>
+</html>
